@@ -490,51 +490,91 @@ function normaliserCommande(texte) {
   return texte.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
+function motsConversation(texte) {
+  const stop = new Set(["avec","dans","pour","mais","alors","cette","cela","ceci","comme","quoi","quel","quelle","quels","quelles","est","suis","sont","être","avoir","faire","mon","ma","mes","ton","ta","tes","notre","vous","nous","elle","elles","lui","leur","leurs","des","les","une","uns","sur","sous","entre","chez","plus","moins","très","tout","tous","toute","toutes","aussi","encore","juste","peux","peut","veux","veut","vais","fait","faire","comment","pourquoi","quand","avec","alors","parce","que","qui","quoi","donc","estce","cest","dans","depuis","vers","après","avant"]);
+  return [...new Set(normaliserCommande(texte).split(/[^a-z0-9]+/).filter(mot => mot.length > 2 && !stop.has(mot)))].slice(0, 10);
+}
+
+async function retrouverContexteLocal(texte) {
+  if (!window.JarvisMemory) return [];
+  const mots = motsConversation(texte);
+  if (!mots.length) return [];
+  const candidats = new Map();
+  for (const mot of mots) {
+    try {
+      const resultats = await window.JarvisMemory.rechercher(mot, 80);
+      for (const item of resultats) {
+        const cle = item.id || [item.createdAt, item.texte].join("|");
+        const precedent = candidats.get(cle) || { item, score: 0 };
+        precedent.score += 1;
+        candidats.set(cle, precedent);
+      }
+    } catch (_) {}
+  }
+  return [...candidats.values()]
+    .sort((a, b) => b.score - a.score || String(b.item.createdAt || "").localeCompare(String(a.item.createdAt || "")))
+    .slice(0, 5)
+    .map(resultat => resultat.item);
+}
+
 async function repondreConversationLocale(texte, reponse) {
   const question = normaliserCommande(texte);
+  const memoires = window.JarvisMemory ? await window.JarvisMemory.lireMemoires().catch(() => []) : [];
+  const souvenirs = memoires.map(item => {
+    const valeur = item?.value;
+    if (typeof valeur === "string") return valeur;
+    if (typeof valeur?.texte === "string") return valeur.texte;
+    if (typeof valeur?.description === "string") return valeur.description;
+    return "";
+  }).filter(Boolean);
 
-  if (/\b(salut|bonjour|bonsoir|tu es la|t es la|on peut parler|parler a mon assistant|parler avec toi|tu peux me parler)\b/.test(question)) {
-    reponse("Oui capitaine, je suis là. ❤️🏴‍☠️ Mais je dois être transparent : sans connexion à un modèle IA, je ne peux pas encore tenir une conversation libre. Je peux gérer les commandes et quelques questions prévues. Pour discuter vraiment, il faudra connecter le modèle — sans activer de dépense sans ton accord.");
+  if (/\b(salut|bonjour|bonsoir|coucou|hey|yo|tu es la|t es la|on peut parler|parler a mon assistant|parler avec toi|tu peux me parler)\b/.test(question)) {
+    reponse("Oui, je suis là capitaine. ❤️🏴‍☠️ Parle-moi normalement, je t'écoute. Je fonctionne gratuitement en mode local : je peux retrouver des souvenirs, lire tes fichiers et piloter ton QG. Je n'ai pas encore un grand modèle de langage embarqué, donc je serai parfois limité, mais je ne vais plus te répondre comme un menu de commandes.");
     return true;
   }
 
   if (/\b(premieres questions|premiere question|devine|tu penses que je vais te demander)\b/.test(question)) {
-    reponse("Je parierais sur trois tests : « Tu sais qui je suis ? », « Qu’est-ce que tu as retenu de mon histoire et de mes projets ? » et « Est-ce que tu sais me contredire plutôt que simplement me dire oui ? » C’est une déduction à partir de notre échange, pas une certitude. À toi de me noter. 🏴‍☠️");
+    reponse("Je parierais que tu vas me tester sur trois choses : est-ce que je connais ton histoire, est-ce que je me souviens de nos projets, et est-ce que je sais te contredire quand il le faut. C'est une déduction, pas un souvenir certain. À toi de me mettre à l'épreuve. 🏴‍☠️");
     return true;
   }
 
-  if (/\b(qui je suis|ce que tu sais de moi|qu est ce que tu sais sur moi|tu me connais)\b/.test(question)) {
-    if (!window.JarvisMemory) {
-      reponse("Je n’ai pas accès à ma mémoire longue durée dans cette version. Je peux seulement consulter les messages visibles ici.");
-      return true;
-    }
-    try {
-      const memoires = await window.JarvisMemory.lireMemoires();
-      const lignes = memoires.map(item => {
-        const valeur = item?.value;
-        if (typeof valeur === "string") return valeur;
-        if (typeof valeur?.texte === "string") return valeur.texte;
-        if (typeof valeur?.description === "string") return valeur.description;
-        return "";
-      }).filter(Boolean);
-      if (!lignes.length) {
-        reponse("Je ne veux pas faire semblant de te connaître. Pour l’instant, je n’ai pas encore reçu de souvenirs structurés. Importe le fichier de souvenirs privé dans le pont entre copilotes, puis repose-moi la question.");
-      } else {
-        reponse("Voilà ce que mes souvenirs structurés me permettent de dire : " + lignes.slice(0, 12).join(" • ") + " Je distingue ces souvenirs de ce que je pourrais seulement supposer.");
-      }
-    } catch (_) {
-      reponse("Je n’arrive pas à ouvrir ma mémoire locale pour le moment.");
-    }
+  if (/\b(qui je suis|ce que tu sais de moi|qu est ce que tu sais sur moi|tu me connais|mon profil|mon histoire)\b/.test(question)) {
+    const passages = await retrouverContexteLocal(texte);
+    const base = souvenirs.slice(0, 10);
+    const extraits = passages.map(item => item.texte).filter(Boolean).slice(0, 5);
+    const contenu = [...base, ...extraits].filter(Boolean);
+    reponse(contenu.length
+      ? "Je peux m'appuyer sur ces éléments enregistrés (ils peuvent être incomplets) :\n• " + contenu.map(item => String(item).slice(0, 420)).join("\n• ") + "\nJe sépare ces traces de mes déductions : je ne prétends pas tout savoir de toi."
+      : "Je ne veux pas inventer une histoire pour faire semblant de te connaître. Importe ton export ChatGPT ou le pack privé de souvenirs dans « Importer notre histoire », et je pourrai retrouver ce qui y est enregistré.");
     return true;
   }
 
-  if (/\b(quels sont nos projets|notre projet|one life|jarvis)\b/.test(question) &&
-      /\b(projet|construisons|construit|sais tu)\b/.test(question)) {
-    reponse("Je sais que mon rôle ici est de t’aider à construire One Life QG : un espace personnel avec fichiers, notes, mémoire locale et, plus tard, une vraie conversation intelligente. Je peux te dire ce qui est déjà codé, mais je ne dois pas prétendre que les fonctions non connectées marchent déjà.");
+  if (/\b(projet|one life|jarvis|qg|construisons|construit)\b/.test(question)) {
+    const passages = await retrouverContexteLocal(texte);
+    reponse("Notre chantier actuel, c'est One Life QG : un espace personnel avec conversation, mémoire locale, notes et fichiers. Le mode gratuit peut déjà retrouver des passages et exécuter des actions prévues. En revanche, sans modèle génératif, je ne peux pas encore raisonner avec la souplesse de ChatGPT. " +
+      (passages.length ? "J'ai retrouvé " + passages.length + " passage(s) de notre historique qui semblent liés : " + passages.slice(0, 3).map(item => "« " + item.texte.slice(0, 180) + " »").join(" ; ") : "Je n'ai pas retrouvé de passage précis dans la mémoire locale pour cette formulation."));
     return true;
   }
 
-  return false;
+  if (/\b(comment tu vas|ca va|comment vas tu|tu vas bien)\b/.test(question)) {
+    reponse("Je suis opérationnel et prêt à t'aider, capitaine. Je n'ai pas d'humeur ou de ressentis humains, mais je peux rester concentré sur notre mission. Et toi, qu'est-ce qui se passe ?");
+    return true;
+  }
+
+  if (/\b(que sais tu faire|tes capacites|tes fonctions|aide|help|commandes)\b/.test(question)) {
+    reponse("Tu peux me parler naturellement. Pour le moment, je peux créer une note avec « note : titre | contenu », chercher ou ouvrir tes fichiers, afficher tes souvenirs, retrouver un mot dans l'historique, et naviguer dans le QG. Je peux aussi retrouver des passages de mémoire liés à ta question. Pour une conversation libre avec raisonnement approfondi, il manque encore un modèle IA génératif gratuit et réellement disponible.");
+    return true;
+  }
+
+  const passages = await retrouverContexteLocal(texte);
+  if (passages.length) {
+    reponse("Je t'écoute. J'ai retrouvé quelques passages qui semblent liés à ce que tu viens de dire :\n" +
+      passages.slice(0, 3).map(item => "• " + item.texte.slice(0, 260)).join("\n") +
+      "\nEst-ce bien de ça que tu parles ? Je préfère te demander plutôt que d'inventer une réponse.");
+  } else {
+    reponse("Je t'écoute, capitaine. ❤️ Tu peux m'expliquer ça avec tes mots. Je peux garder le fil de notre échange et chercher dans les souvenirs importés, mais je préfère être franc : sans modèle de langage embarqué ou service IA gratuit disponible, je ne peux pas encore analyser n'importe quelle situation comme ChatGPT. Je ne te renvoie plus vers une liste de commandes.");
+  }
+  return true;
 }
 
 async function traiterCommande(commande) {
