@@ -349,46 +349,69 @@ function enregistrerFichier(event) {
 }
 
 const CLE_CONVERSATION = "jarvis-conversation-v1";
-const MAX_MESSAGES = 40;
+const CLE_MIGRATION_MEMOIRE = "jarvis-memory-migrated-v1";
+const MAX_MESSAGES_AFFICHES = 100;
 
-function sauvegarderConversation() {
-  const messages = $$("#messages-assistant .chat-message").slice(-MAX_MESSAGES).map(element => ({
-    texte: element.textContent,
-    utilisateur: element.classList.contains("chat-message-user")
-  }));
-  try { localStorage.setItem(CLE_CONVERSATION, JSON.stringify(messages)); } catch (_) {}
-}
-
-function ajouterMessage(message, utilisateur = false) {
+function afficherMessageDansChat(message, utilisateur = false) {
   const messages = $("#messages-assistant");
   const element = document.createElement("div");
   element.className = `chat-message${utilisateur ? " chat-message-user" : ""}`;
   element.textContent = message;
   messages.appendChild(element);
-  while (messages.children.length > MAX_MESSAGES) messages.firstElementChild.remove();
+  while (messages.children.length > MAX_MESSAGES_AFFICHES) messages.firstElementChild.remove();
   messages.scrollTop = messages.scrollHeight;
-  sauvegarderConversation();
 }
 
-function chargerConversation() {
+function ajouterMessage(message, utilisateur = false) {
+  afficherMessageDansChat(message, utilisateur);
+  if (window.JarvisMemory) {
+    window.JarvisMemory.ajouter(message, utilisateur).catch(() => {
+      afficherToast("Mémoire indisponible : vérifie le stockage de ce navigateur.");
+    });
+  } else {
+    try {
+      const anciens = JSON.parse(localStorage.getItem(CLE_CONVERSATION) || "[]");
+      anciens.push({ texte: message, utilisateur });
+      localStorage.setItem(CLE_CONVERSATION, JSON.stringify(anciens.slice(-40)));
+    } catch (_) {}
+  }
+}
+
+async function chargerConversation() {
   const messages = $("#messages-assistant");
-  let historique = [];
-  try {
-    const donnees = JSON.parse(localStorage.getItem(CLE_CONVERSATION) || "[]");
-    if (Array.isArray(donnees)) historique = donnees.filter(item => item && typeof item.texte === "string").slice(-MAX_MESSAGES);
-  } catch (_) {}
   messages.replaceChildren();
+  let historique = [];
+
+  if (window.JarvisMemory) {
+    try {
+      if (localStorage.getItem(CLE_MIGRATION_MEMOIRE) !== "oui") {
+        let anciens = [];
+        try {
+          const donnees = JSON.parse(localStorage.getItem(CLE_CONVERSATION) || "[]");
+          if (Array.isArray(donnees)) anciens = donnees.filter(item => item && typeof item.texte === "string");
+        } catch (_) {}
+        if (anciens.length) await window.JarvisMemory.importerAnciens(anciens);
+        localStorage.setItem(CLE_MIGRATION_MEMOIRE, "oui");
+      }
+      historique = await window.JarvisMemory.lireRecents(MAX_MESSAGES_AFFICHES);
+    } catch (_) {
+      afficherToast("La mémoire longue durée n’a pas pu être ouverte.");
+    }
+  }
+
+  if (!historique.length) {
+    try {
+      const donnees = JSON.parse(localStorage.getItem(CLE_CONVERSATION) || "[]");
+      if (Array.isArray(donnees)) historique = donnees.filter(item => item && typeof item.texte === "string").slice(-MAX_MESSAGES_AFFICHES);
+    } catch (_) {}
+  }
+
   if (!historique.length) {
     ajouterMessage("Salut, c’est Jarvis. Je peux gérer tes fichiers, retrouver tes notes et piloter ton QG. Écris « aide » pour découvrir mes commandes.");
     return;
   }
-  historique.forEach(item => {
-    const element = document.createElement("div");
-    element.className = `chat-message${item.utilisateur ? " chat-message-user" : ""}`;
-    element.textContent = item.texte;
-    messages.appendChild(element);
-  });
-  messages.scrollTop = messages.scrollHeight;
+
+  historique.forEach(item => afficherMessageDansChat(item.texte, item.utilisateur));
 }
 
 function normaliserCommande(texte) {
@@ -440,11 +463,30 @@ function traiterCommande(commande) {
     naviguer("tableau"); reponse("Tableau de bord ouvert.");
   } else if (normalisee.includes("accueil")) {
     naviguer("accueil"); reponse("Retour à l’accueil.");
+  } else if (/^(historique|memoire)\\s+(chercher|rechercher)\\s+/.test(normalisee)) {
+    const terme = texte.replace(/^(historique|mémoire)\\s+(chercher|rechercher)\\s+/i, "").trim();
+    if (!terme) reponse("Indique un mot ou une expression à retrouver.");
+    else if (!window.JarvisMemory) reponse("La mémoire longue durée n’est pas disponible dans cette version.");
+    else {
+      window.JarvisMemory.rechercher(terme, 20).then(resultats => {
+        reponse(resultats.length
+          ? `J’ai retrouvé ${resultats.length} passage(s) contenant « ${terme} » : ${resultats.slice(0, 8).map(item => item.texte.slice(0, 180)).join(" | ")}`
+          : `Je n’ai retrouvé aucun passage contenant « ${terme} ».`);
+      }).catch(() => reponse("Je n’ai pas réussi à consulter la mémoire."));
+    }
+  } else if (/^(memoire|historique)\\s+(combien|statut|etat)\\b/.test(normalisee)) {
+    if (!window.JarvisMemory) reponse("La mémoire longue durée n’est pas disponible.");
+    else window.JarvisMemory.compter().then(nombre => reponse(`Ma mémoire contient actuellement ${nombre} message(s). Les anciens échanges restent stockés sur cet appareil.`))
+      .catch(() => reponse("Je n’ai pas réussi à compter les souvenirs."));
   } else if (normalisee.includes("effacer la conversation") || normalisee.includes("oublier la conversation")) {
-    if (window.confirm("Effacer l’historique de cette conversation sur cet appareil ?")) {
-      localStorage.removeItem(CLE_CONVERSATION);
-      $("#messages-assistant").replaceChildren();
-      reponse("Historique effacé. Je repars de zéro.");
+    if (window.confirm("Effacer tout l’historique de Jarvis sur cet appareil ? Cette action est irréversible.")) {
+      const effacement = window.JarvisMemory ? window.JarvisMemory.effacer() : Promise.resolve();
+      effacement.then(() => {
+        localStorage.removeItem(CLE_CONVERSATION);
+        localStorage.setItem(CLE_MIGRATION_MEMOIRE, "oui");
+        $("#messages-assistant").replaceChildren();
+        ajouterMessage("Historique effacé. Je repars de zéro.");
+      }).catch(() => reponse("Je n’ai pas réussi à effacer la mémoire."));
     }
   } else {
     reponse("Je n’ai pas encore cette compétence. Écris « aide » pour voir mes commandes. Je fonctionne actuellement avec les données enregistrées sur cet appareil.");
