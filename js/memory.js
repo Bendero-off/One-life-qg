@@ -195,6 +195,84 @@
     });
   }
 
+  async function creerDebrief() {
+    const db = await ouvrir();
+    const [messages, memoires] = await Promise.all([
+      new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const request = tx.objectStore(STORE).index("createdAt").openCursor(null, "prev");
+        const items = [];
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (cursor && items.length < 200) { items.push(cursor.value); cursor.continue(); }
+          else resolve(items.reverse());
+        };
+        request.onerror = () => reject(request.error || new Error("Lecture de l’historique impossible"));
+      }),
+      new Promise((resolve, reject) => {
+        const tx = db.transaction(MEMORIES, "readonly");
+        const request = tx.objectStore(MEMORIES).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error || new Error("Lecture des souvenirs impossible"));
+      })
+    ]);
+    db.close();
+    return {
+      format: "one-life-jarvis-bridge",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      purpose: "Débrief privé à transmettre à ChatGPT pour reprendre le fil du travail avec l’utilisateur.",
+      rules: [
+        "Distinguer les faits datés, les décisions, les hypothèses et les interprétations.",
+        "Ne jamais présenter une hypothèse comme un souvenir certain.",
+        "Ne pas envoyer ce fichier à un dépôt public."
+      ],
+      messages,
+      memories: memoires
+    };
+  }
+
+  async function importerDebrief(donnees) {
+    if (donnees?.format !== "one-life-jarvis-bridge" || donnees.version !== 1 ||
+        !Array.isArray(donnees.messages) || !Array.isArray(donnees.memories)) {
+      throw new Error("Fichier de transmission Jarvis non reconnu.");
+    }
+    const importId = "bridge-" + String(donnees.exportedAt || "unknown");
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE, MEMORIES, IMPORTS], "readwrite");
+      const imports = tx.objectStore(IMPORTS);
+      const check = imports.get(importId);
+      let addedMessages = 0;
+      let addedMemories = 0;
+      check.onsuccess = () => {
+        if (check.result) return;
+        const store = tx.objectStore(STORE);
+        for (const item of donnees.messages) {
+          if (!item || typeof item.texte !== "string" || !item.texte.trim()) continue;
+          store.add({
+            texte: item.texte,
+            utilisateur: Boolean(item.utilisateur),
+            createdAt: item.createdAt || new Date().toISOString(),
+            source: "jarvis-bridge",
+            conversation: "bridge-" + importId
+          });
+          addedMessages++;
+        }
+        const memoryStore = tx.objectStore(MEMORIES);
+        for (const item of donnees.memories) {
+          if (!item || typeof item.key !== "string" || !item.value) continue;
+          memoryStore.put({ ...item, updatedAt: new Date().toISOString(), source: "jarvis-bridge" });
+          addedMemories++;
+        }
+        imports.put({ id: importId, importedAt: new Date().toISOString(), count: addedMessages });
+      };
+      tx.oncomplete = () => { db.close(); resolve({ messages: addedMessages, memories: addedMemories }); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Import du débrief impossible")); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error("Import du débrief annulé")); };
+    });
+  }
+
   async function effacer() {
     const db = await ouvrir();
     return new Promise((resolve, reject) => {
@@ -207,5 +285,5 @@
     });
   }
 
-  window.JarvisMemory = { ajouter, lireRecents, rechercher, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, effacer };
+  window.JarvisMemory = { ajouter, lireRecents, rechercher, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, creerDebrief, importerDebrief, effacer };
 })();
