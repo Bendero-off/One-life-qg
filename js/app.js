@@ -415,6 +415,51 @@ async function chargerConversation() {
 }
 
 
+function telechargerJson(nom, donnees) {
+  const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const lien = document.createElement("a");
+  lien.href = url;
+  lien.download = nom;
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function exporterDebriefCopilote() {
+  const statut = $("#etat-pont-copilotes");
+  try {
+    const debrief = await window.JarvisMemory.creerDebrief();
+    const date = new Date().toISOString().slice(0, 10);
+    telechargerJson("jarvis-debrief-prive-" + date + ".json", debrief);
+    statut.textContent = "Débrief prêt : " + debrief.messages.length + " messages et " + debrief.memories.length + " souvenirs structurés. Joins ce JSON à une nouvelle conversation ChatGPT.";
+    afficherToast("Débrief privé préparé.");
+  } catch (erreur) {
+    statut.textContent = "Impossible de préparer le débrief : " + erreur.message;
+  }
+}
+
+async function importerDebriefCopilote(event) {
+  const champ = event.currentTarget;
+  const fichier = champ.files?.[0];
+  if (!fichier) return;
+  const statut = $("#etat-pont-copilotes");
+  statut.textContent = "Import du débrief en cours…";
+  try {
+    if (fichier.size > 10 * 1024 * 1024) throw new Error("Le fichier dépasse 10 Mo.");
+    const donnees = JSON.parse(await fichier.text());
+    const resultat = await window.JarvisMemory.importerDebrief(donnees);
+    await chargerConversation();
+    statut.textContent = resultat.messages + " messages et " + resultat.memories + " souvenirs importés dans Jarvis.";
+    afficherToast("Transmission reçue par Jarvis.");
+  } catch (erreur) {
+    statut.textContent = "Import impossible : " + erreur.message;
+  } finally {
+    champ.value = "";
+  }
+}
+
 async function importerArchiveChatGPT(event) {
   const champ = event.currentTarget;
   const fichier = champ.files?.[0];
@@ -603,6 +648,8 @@ function initialiser() {
   chargerConversation();
   $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
   $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
+  $("#exporter-debrief")?.addEventListener("click", exporterDebriefCopilote);
+  $("#importer-debrief")?.addEventListener("change", importerDebriefCopilote);
   $("#enregistrer-connexion-ia")?.addEventListener("click", () => {
     const config = window.JarvisAI?.enregistrerConfig();
     const token = sessionStorage.getItem("jarvis-ai-token");
