@@ -129,6 +129,17 @@
 
         <section class="vue" id="assistant" aria-labelledby="titre-assistant" hidden>
           <div class="page-heading"><div><p class="eyebrow">Commandes en français</p><h1 id="titre-assistant">Assistant</h1><p>Ton histoire, tes conversations et tes souvenirs peuvent être conservés ici, sur ton appareil.</p></div></div>
+          <section class="panel" aria-labelledby="titre-pont-copilotes">
+            <h2 id="titre-pont-copilotes">Pont entre Jarvis et mon copilote</h2>
+            <p class="field-hint">Crée un débrief privé avec les 200 derniers messages et les souvenirs structurés de Jarvis. Tu peux le joindre à une nouvelle conversation ChatGPT pour reprendre le fil. L’import du débrief reçu se fait localement.</p>
+            <div class="form-actions">
+              <button class="button" id="exporter-debrief" type="button">Préparer le débrief pour ChatGPT</button>
+              <label class="button button-secondary" for="importer-debrief">Importer un débrief reçu</label>
+              <input id="importer-debrief" type="file" accept=".json,application/json" hidden>
+            </div>
+            <p class="field-hint" id="etat-pont-copilotes" role="status">Aucun échange de débrief effectué dans cette session.</p>
+            <p class="field-hint">Attention : ce fichier peut contenir des informations personnelles. Garde-le privé et vérifie son contenu avant de le partager.</p>
+          </section>
           <div class="panel memory-import-panel"><h2>Importer notre histoire</h2><p class="field-hint">Sélectionne <strong>conversations.json</strong> depuis ton export ChatGPT, ou notre fichier privé de souvenirs Jarvis. L’import se fait localement dans ce navigateur ; rien n’est envoyé à GitHub.</p><label class="button button-secondary" for="import-chatgpt">Importer l’export ChatGPT</label><input id="import-chatgpt" type="file" accept=".json,application/json" hidden><p class="field-hint" id="etat-import-chatgpt" role="status">Aucune archive importée pour le moment.</p></div>
           <section class="panel" aria-labelledby="titre-connexion-ia">
             <h2 id="titre-connexion-ia">Connexion à l’IA externe</h2>
