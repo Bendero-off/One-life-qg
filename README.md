@@ -18,6 +18,7 @@
 - Recherche dans l’historique complet enregistré et affichage des 100 messages les plus récents
 - Import local de l’archive ChatGPT (`conversations.json`) avec dédoublonnage par conversation
 - Import de souvenirs structurés privés depuis un pack JSON personnel
+- Pont bidirectionnel gratuit de débrief : export privé des 200 derniers messages et souvenirs structurés vers ChatGPT, puis import d’un débrief dans Jarvis
 - Interface responsive et navigation mobile
 - Mise en cache des ressources essentielles pour une utilisation hors ligne après le premier chargement
 
