@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 const html = readFileSync("index.html", "utf8");
 const js = readFileSync("js/app.js", "utf8");
+const serviceWorker = readFileSync("sw.js", "utf8");
 
 const requiredControls = [
   "exporter-fichiers",
@@ -38,5 +39,8 @@ for (const fn of [
 
 assert.ok(js.includes("5 * 1024 * 1024"), "La limite de taille d'import de 5 Mo doit rester active.");
 assert.ok(js.includes("one-life-qg-sauvegarde-auto"), "La clé de sauvegarde automatique doit être définie.");
+assert.ok(js.includes('navigator.serviceWorker.register("./sw.js")'), "Le service worker doit être enregistré.");
+assert.ok(serviceWorker.includes('caches.open(CACHE_NAME)'), "Le cache hors ligne doit être initialisé.");
+assert.ok(serviceWorker.includes('requete.mode === "navigate"'), "La navigation doit disposer d’un repli hors ligne.");
 
 console.log("Contrôles One Life QG : OK");
