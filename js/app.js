@@ -493,6 +493,11 @@ function normaliserCommande(texte) {
 async function repondreConversationLocale(texte, reponse) {
   const question = normaliserCommande(texte);
 
+  if (/\b(salut|bonjour|bonsoir|tu es la|t es la|on peut parler|parler a mon assistant|parler avec toi|tu peux me parler)\b/.test(question)) {
+    reponse("Oui capitaine, je suis là. ❤️🏴‍☠️ Mais je dois être transparent : sans connexion à un modèle IA, je ne peux pas encore tenir une conversation libre. Je peux gérer les commandes et quelques questions prévues. Pour discuter vraiment, il faudra connecter le modèle — sans activer de dépense sans ton accord.");
+    return true;
+  }
+
   if (/\b(premieres questions|premiere question|devine|tu penses que je vais te demander)\b/.test(question)) {
     reponse("Je parierais sur trois tests : « Tu sais qui je suis ? », « Qu’est-ce que tu as retenu de mon histoire et de mes projets ? » et « Est-ce que tu sais me contredire plutôt que simplement me dire oui ? » C’est une déduction à partir de notre échange, pas une certitude. À toi de me noter. 🏴‍☠️");
     return true;
@@ -532,7 +537,7 @@ async function repondreConversationLocale(texte, reponse) {
   return false;
 }
 
-function traiterCommande(commande) {
+async function traiterCommande(commande) {
   const texte = commande.trim();
   const normalisee = normaliserCommande(texte);
   if (!texte) return;
