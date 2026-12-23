@@ -60,3 +60,9 @@ assert.ok(serviceWorker.includes('caches.open(CACHE_NAME)'), "Le cache hors lign
 assert.ok(serviceWorker.includes('requete.mode === "navigate"'), "La navigation doit disposer d’un repli hors ligne.");
 
 console.log("Contrôles One Life QG : OK");
+
+assert.ok(html.includes('id="exporter-debrief"'), "Le bouton de débrief vers ChatGPT doit être présent.");
+assert.ok(html.includes('id="importer-debrief"'), "L’import de débrief vers Jarvis doit être présent.");
+assert.ok(js.includes("exporterDebriefCopilote"), "L’export de débrief doit être branché.");
+assert.ok(js.includes("importerDebriefCopilote"), "L’import de débrief doit être branché.");
+assert.ok(memory.includes("creerDebrief") && memory.includes("importerDebrief"), "La mémoire doit prendre en charge les deux sens du pont.");
