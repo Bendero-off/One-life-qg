@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Icône One Life QG</title>
+  <desc id="desc">Un repère de quartier général, une montagne d’aventure et une boussole sur fond indigo.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#39317d" />
+      <stop offset="1" stop-color="#6658d3" />
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#d7d2ff" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)" />
+  <circle cx="256" cy="246" r="168" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="3" />
+  <circle cx="256" cy="246" r="142" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2" stroke-dasharray="3 13" />
+  <path d="M256 84 272 132 320 148 272 164 256 212 240 164 192 148 240 132Z" fill="#f6c96b" />
+  <path d="m94 353 103-126 56 68 45-54 120 148H94Z" fill="url(#peak)" />
+  <path d="m197 227 56 68-34-18-22 19-25-30Z" fill="#6658d3" opacity=".8" />
+  <path d="m298 241 120 148h-82l-60-72Z" fill="#b7afff" />
+  <path d="M83 389h346v35H83z" fill="#f6c96b" />
+  <path d="M139 353v-91" fill="none" stroke="#f6c96b" stroke-width="10" stroke-linecap="round" />
+  <path d="m144 263 58 16-58 17Z" fill="#f6c96b" />
+  <circle cx="256" cy="389" r="31" fill="#39317d" stroke="#ffffff" stroke-width="7" />
+  <path d="m256 369 8 20-8 20-8-20Z" fill="#ffffff" />
+  <circle cx="256" cy="389" r="5" fill="#f6c96b" />
+</svg>
