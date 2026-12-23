@@ -168,8 +168,8 @@
           <div class="panel memory-import-panel"><h2>Importer notre histoire</h2><p class="field-hint">Sélectionne <strong>conversations.json</strong> depuis ton export ChatGPT, ou notre fichier privé de souvenirs Jarvis. L’import se fait localement dans ce navigateur ; rien n’est envoyé à GitHub.</p><label class="button button-secondary" for="import-chatgpt">Importer l’export ChatGPT</label><input id="import-chatgpt" type="file" accept=".json,application/json" hidden><p class="field-hint" id="etat-import-chatgpt" role="status">Aucune archive importée pour le moment.</p></div>
 
           <section class="panel" aria-labelledby="titre-connexion-ia">
-            <h2 id="titre-connexion-ia">Réglages techniques de l’IA</h2>
-            <p class="field-hint">L’IA externe reste désactivée tant qu’elle n’est pas configurée. L’API OpenAI est facturée séparément de ChatGPT. N’active pas cette option avant d’avoir défini ton budget API.</p>
+            <h2 id="titre-connexion-ia">Cerveau conversationnel gratuit</h2>
+            <p class="field-hint">Jarvis peut utiliser Cloudflare Workers AI : 10 000 Neurons gratuits par jour sur l’offre Free, sans clé API OpenAI. Le modèle gratuit choisi est GLM-4.7-Flash. Si le quota gratuit est atteint, les réponses s’arrêtent jusqu’à la remise à zéro ; ne passe pas à une offre payante. Tes messages et les 14 derniers tours sont envoyés à Cloudflare pour générer la réponse. Les souvenirs de l’archive ne sont envoyés que si tu actives l’option dédiée.</p>
             <div class="field">
               <label for="ia-api-url">Adresse de ton serveur Cloudflare</label>
               <input class="input" id="ia-api-url" type="url" inputmode="url" placeholder="https://one-life-jarvis-api.ton-compte.workers.dev">
@@ -179,9 +179,9 @@
               <input class="input" id="ia-access-token" type="password" autocomplete="off" placeholder="À saisir depuis ton gestionnaire de mots de passe">
               <span class="field-hint">Le jeton reste dans la session de ce navigateur. Ne le publie jamais.</span>
             </div>
-            <div class="setting-row"><div><strong>Activer l’IA externe</strong><p>Autoriser Jarvis à appeler le serveur et l’API.</p></div><input class="switch" id="ia-externe-active" type="checkbox" aria-label="Activer l’IA externe"></div>
-            <div class="setting-row"><div><strong>Autoriser les souvenirs pertinents</strong><p>Transmettre au maximum 8 extraits liés à ta question, jamais l’archive complète.</p></div><input class="switch" id="ia-memoire-autorisee" type="checkbox" aria-label="Autoriser les extraits de mémoire pertinents"></div>
-            <div class="setting-row"><div><strong>Second avis automatique</strong><p>Un second appel peut être déclenché sur les sujets sensibles ou importants. Il augmente le coût API.</p></div><input class="switch" id="ia-second-avis" type="checkbox" aria-label="Activer le second avis automatique"></div>
+            <div class="setting-row"><div><strong>Activer le cerveau conversationnel</strong><p>Autoriser Jarvis à appeler le serveur et l’API.</p></div><input class="switch" id="ia-externe-active" type="checkbox" aria-label="Activer l’IA externe"></div>
+            <div class="setting-row"><div><strong>Autoriser les souvenirs de l’archive</strong><p>Transmettre au maximum 8 extraits liés à ta question, jamais l’archive complète.</p></div><input class="switch" id="ia-memoire-autorisee" type="checkbox" aria-label="Autoriser les extraits de mémoire pertinents"></div>
+            <div class="setting-row"><div><strong>Second avis automatique</strong><p>Un second appel au modèle consomme aussi le quota gratuit quotidien. Laisse désactivé sauf besoin.</p></div><input class="switch" id="ia-second-avis" type="checkbox" aria-label="Activer le second avis automatique"></div>
             <div class="form-actions"><button class="button" id="enregistrer-connexion-ia" type="button">Enregistrer la configuration</button></div>
             <p class="field-hint" id="etat-connexion-ia" role="status">IA externe désactivée.</p>
           </section>
