@@ -156,6 +156,25 @@
     });
   }
 
+  async function importerMemoires(donnees) {
+    if (donnees?.format !== "one-life-jarvis-memory" || !Array.isArray(donnees.memories)) {
+      throw new Error("Format de mémoire Jarvis non reconnu.");
+    }
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MEMORIES, "readwrite");
+      const store = tx.objectStore(MEMORIES);
+      let count = 0;
+      for (const item of donnees.memories) {
+        if (!item || typeof item.key !== "string" || !item.key.trim() || !item.value) continue;
+        store.put({ key: item.key, value: item.value, updatedAt: new Date().toISOString(), source: "memory-pack" });
+        count++;
+      }
+      tx.oncomplete = () => { db.close(); resolve(count); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Import mémoire impossible")); };
+    });
+  }
+
   async function enregistrerMemoire(key, value) {
     const db = await ouvrir();
     return new Promise((resolve, reject) => {
@@ -188,5 +207,5 @@
     });
   }
 
-  window.JarvisMemory = { ajouter, lireRecents, rechercher, compter, importerAnciens, importerExportChatGPT, enregistrerMemoire, lireMemoires, effacer };
+  window.JarvisMemory = { ajouter, lireRecents, rechercher, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, effacer };
 })();
