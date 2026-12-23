@@ -414,6 +414,27 @@ async function chargerConversation() {
   historique.forEach(item => afficherMessageDansChat(item.texte, item.utilisateur));
 }
 
+
+async function importerArchiveChatGPT(event) {
+  const champ = event.currentTarget;
+  const fichier = champ.files?.[0];
+  if (!fichier) return;
+  const statut = $("#etat-import-chatgpt");
+  statut.textContent = "Lecture de l’archive en cours…";
+  try {
+    const donnees = JSON.parse(await fichier.text());
+    const resultat = await window.JarvisMemory.importerExportChatGPT(donnees);
+    statut.textContent = `${resultat.conversations} conversation(s) importée(s), ${resultat.messages} message(s) ajoutés. Les archives déjà importées sont ignorées.`;
+    afficherToast("Import ChatGPT terminé.");
+    await chargerConversation();
+  } catch (erreur) {
+    statut.textContent = "Import impossible : sélectionne le fichier conversations.json original de ton export ChatGPT.";
+    afficherToast("Archive ChatGPT non reconnue.");
+  } finally {
+    champ.value = "";
+  }
+}
+
 function normaliserCommande(texte) {
   return texte.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
@@ -553,7 +574,7 @@ function initialiser() {
   $("#import-fichiers")?.addEventListener("change", importerFichiers);
 
   chargerConversation();
-  $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
+  $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);\n  $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
   $$("[data-commande]").forEach(bouton => {
     bouton.addEventListener("click", () => traiterCommande(bouton.dataset.commande));
   });
