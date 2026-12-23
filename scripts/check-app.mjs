@@ -79,3 +79,13 @@ assert.ok(js.includes("async function retrouverContexteLocal"), "La conversation
 assert.ok(js.includes("Je t'écoute, capitaine."), "Le mode local doit répondre naturellement aux messages libres.");
 assert.ok(js.includes("Je ne te renvoie plus vers une liste de commandes."), "Le mode local doit éviter le blocage sur les commandes.");
 assert.ok(serviceWorker.includes("one-life-qg-static-v10"), "Le cache doit être renouvelé après les changements conversationnels.");
+
+const aiClient = readFileSync("js/ai.js", "utf8");
+const worker = readFileSync("cloudflare/worker.js", "utf8");
+const workerConfig = readFileSync("cloudflare/wrangler.jsonc", "utf8");
+assert.ok(aiClient.includes("lireRecents(14)"), "Le client doit envoyer le contexte conversationnel récent.");
+assert.ok(aiClient.includes("history,"), "Le client doit transmettre l'historique au Worker.");
+assert.ok(worker.includes("env.AI.run(model"), "Le Worker doit utiliser le binding Workers AI, sans clé OpenAI.");
+assert.ok(worker.includes("@cf/zai-org/glm-4.7-flash"), "Le modèle gratuit GLM-4.7-Flash doit être configuré.");
+assert.ok(workerConfig.includes('"binding": "AI"'), "Le binding Workers AI doit être déclaré.");
+assert.ok(!worker.includes("OPENAI_API_KEY"), "Aucune clé API OpenAI ne doit être nécessaire.");
