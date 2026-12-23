@@ -1,6 +1,7 @@
 "use strict";
 
 const CLE_FICHIER = "one-life-qg-fichiers";
+const CLE_SAUVEGARDE_AUTO = "one-life-qg-sauvegarde-auto";
 
 const $ = (selecteur, parent = document) => parent.querySelector(selecteur);
 const $$ = (selecteur, parent = document) => [...parent.querySelectorAll(selecteur)];
@@ -15,8 +16,81 @@ function lireFichiers() {
   }
 }
 
+function lireSauvegardeAutomatique() {
+  try {
+    const sauvegarde = JSON.parse(localStorage.getItem(CLE_SAUVEGARDE_AUTO) || "null");
+    if (!sauvegarde || !Array.isArray(sauvegarde.fichiers)) return null;
+    return sauvegarde;
+  } catch (_) {
+    return null;
+  }
+}
+
+function actualiserEtatSauvegarde() {
+  const etat = $("#etat-sauvegarde");
+  const bouton = $("#restaurer-sauvegarde");
+  if (!etat || !bouton) return;
+
+  const sauvegarde = lireSauvegardeAutomatique();
+  bouton.disabled = !sauvegarde;
+  etat.textContent = sauvegarde
+    ? `Dernière sauvegarde automatique : ${dateLisible(sauvegarde.sauvegardeLe)}. Conservée sur cet appareil.`
+    : "La sauvegarde automatique sera créée après ton prochain enregistrement.";
+}
+
 function enregistrerFichiers(fichiers) {
+  const contenuActuel = localStorage.getItem(CLE_FICHIER);
+  if (contenuActuel !== null) {
+    try {
+      const fichiersActuels = JSON.parse(contenuActuel);
+      if (Array.isArray(fichiersActuels)) {
+        const sauvegarde = {
+          format: "one-life-qg-auto",
+          version: 1,
+          sauvegardeLe: new Date().toISOString(),
+          fichiers: fichiersActuels
+        };
+        try {
+          localStorage.setItem(CLE_SAUVEGARDE_AUTO, JSON.stringify(sauvegarde));
+        } catch (_) {
+          // La sauvegarde secondaire ne doit pas bloquer l'enregistrement principal.
+        }
+      }
+    } catch (_) {
+      // Ne pas remplacer une sauvegarde saine par des données illisibles.
+    }
+  }
+
   localStorage.setItem(CLE_FICHIER, JSON.stringify(fichiers));
+  actualiserEtatSauvegarde();
+}
+
+function restaurerSauvegardeAutomatique() {
+  const sauvegarde = lireSauvegardeAutomatique();
+  if (!sauvegarde) {
+    afficherToast("Aucune sauvegarde automatique disponible.");
+    return;
+  }
+
+  const date = dateLisible(sauvegarde.sauvegardeLe);
+  if (!window.confirm(`Restaurer la sauvegarde du ${date} ? Les fichiers actuellement affichés seront remplacés.`)) return;
+
+  const fichiersActuels = lireFichiers();
+  try {
+    localStorage.setItem(CLE_SAUVEGARDE_AUTO, JSON.stringify({
+      format: "one-life-qg-auto",
+      version: 1,
+      sauvegardeLe: new Date().toISOString(),
+      fichiers: fichiersActuels
+    }));
+    localStorage.setItem(CLE_FICHIER, JSON.stringify(sauvegarde.fichiers));
+    actualiserListeFichiers();
+  actualiserEtatSauvegarde();
+    actualiserEtatSauvegarde();
+    afficherToast("Sauvegarde restaurée.");
+  } catch (_) {
+    afficherToast("Restauration impossible : espace de stockage insuffisant.");
+  }
 }
 
 function telechargerSauvegarde() {
@@ -358,6 +432,7 @@ function initialiser() {
     }
   });
 
+  $("#restaurer-sauvegarde")?.addEventListener("click", restaurerSauvegardeAutomatique);
   $("#exporter-fichiers")?.addEventListener("click", telechargerSauvegarde);
   $("#ouvrir-import-fichiers")?.addEventListener("click", () => $("#import-fichiers")?.click());
   $("#import-fichiers")?.addEventListener("change", importerFichiers);
