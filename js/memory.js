@@ -108,7 +108,7 @@
 
   async function importerExportChatGPT(donnees) {
     const conversations = Array.isArray(donnees) ? donnees : donnees?.conversations;
-    if (!Array.isArray(conversations)) throw new Error("Format attendu : le fichier conversations.json de l’export ChatGPT.");
+    if (!Array.isArray(conversations)) throw new Error("Format attendu : conversations.json.");
     const db = await ouvrir();
     let messagesAjoutes = 0;
     let conversationsImportees = 0;
@@ -116,35 +116,40 @@
       const tx = db.transaction([STORE, IMPORTS], "readwrite");
       const store = tx.objectStore(STORE);
       const imports = tx.objectStore(IMPORTS);
-      for (const conversation of conversations) {
-        const conversationId = String(conversation?.id || conversation?.conversation_id || "");
-        if (!conversationId || imports.get(conversationId)) continue;
-        const mapping = conversation?.mapping || {};
-        const items = Object.values(mapping).map(node => node?.message).filter(Boolean)
-          .filter(message => ["user", "assistant"].includes(message?.author?.role))
-          .map(message => ({
-            id: message.id || "",
-            text: texteMessage(message),
-            role: message.author.role,
-            time: Number(message.create_time || 0)
-          }))
-          .filter(item => item.text.trim())
-          .sort((a, b) => a.time - b.time);
-        for (const item of items) {
-          store.add({
-            texte: item.text,
-            utilisateur: item.role === "user",
-            createdAt: item.time ? new Date(item.time * 1000).toISOString() : new Date().toISOString(),
-            source: "export-chatgpt",
-            conversation: conversationId,
-            conversationTitle: String(conversation.title || "Conversation importée"),
-            externalMessageId: item.id
-          });
-          messagesAjoutes++;
+      const dejaImportees = imports.getAllKeys();
+      dejaImportees.onsuccess = () => {
+        const ids = new Set(dejaImportees.result);
+        for (const conversation of conversations) {
+          const conversationId = String(conversation?.id || conversation?.conversation_id || "");
+          if (!conversationId || ids.has(conversationId)) continue;
+          const mapping = conversation?.mapping || {};
+          const items = Object.values(mapping).map(node => node?.message).filter(Boolean)
+            .filter(message => ["user", "assistant"].includes(message?.author?.role))
+            .map(message => ({
+              id: message.id || "",
+              text: texteMessage(message),
+              role: message.author.role,
+              time: Number(message.create_time || 0)
+            }))
+            .filter(item => item.text.trim())
+            .sort((a, b) => a.time - b.time);
+          for (const item of items) {
+            store.add({
+              texte: item.text,
+              utilisateur: item.role === "user",
+              createdAt: item.time ? new Date(item.time * 1000).toISOString() : new Date().toISOString(),
+              source: "export-chatgpt",
+              conversation: conversationId,
+              conversationTitle: String(conversation.title || "Conversation importée"),
+              externalMessageId: item.id
+            });
+            messagesAjoutes++;
+          }
+          imports.put({ id: conversationId, importedAt: new Date().toISOString(), count: items.length });
+          ids.add(conversationId);
+          conversationsImportees++;
         }
-        imports.put({ id: conversationId, importedAt: new Date().toISOString(), count: items.length });
-        conversationsImportees++;
-      }
+      };
       tx.oncomplete = () => { db.close(); resolve({ conversations: conversationsImportees, messages: messagesAjoutes }); };
       tx.onerror = () => { db.close(); reject(tx.error || new Error("Import interrompu")); };
       tx.onabort = () => { db.close(); reject(tx.error || new Error("Import annulé")); };
