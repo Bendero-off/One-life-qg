@@ -90,6 +90,14 @@
             <input id="import-fichiers" type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown" multiple hidden>
           </div>
           <p class="field-hint">Export complet en sauvegarde JSON. Importation de sauvegardes JSON ou de notes TXT/Markdown. Les données restent dans ce navigateur.</p>
+          <section class="panel backup-panel" aria-labelledby="titre-sauvegarde">
+            <h2 id="titre-sauvegarde">Protection de tes fichiers</h2>
+            <p class="field-hint" id="etat-sauvegarde" aria-live="polite">La sauvegarde automatique sera créée après ton prochain enregistrement.</p>
+            <div class="form-actions">
+              <button class="button button-secondary" id="restaurer-sauvegarde" type="button" disabled>Restaurer la dernière sauvegarde</button>
+            </div>
+            <p class="field-hint">Une copie de l’état précédent est conservée automatiquement sur cet appareil à chaque enregistrement. Pour la garder en sécurité ou la retrouver sur un autre appareil, utilise aussi « Exporter tout » et conserve le fichier JSON ailleurs.</p>
+          </section>
           <section class="panel" id="editeur-fichier" aria-labelledby="titre-editeur" hidden>
             <h2 id="titre-editeur">Nouveau fichier</h2>
             <form id="formulaire-fichier">
