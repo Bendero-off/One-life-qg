@@ -2,9 +2,145 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Index</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="One Life, ton quartier général numérique personnel.">
+  <title>One Life — ton quartier général</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
 </head>
 <body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="#accueil" data-section="accueil" aria-label="One Life, accueil">
+        <span class="brand-mark" aria-hidden="true">O</span>
+        <span><span class="brand-name">One Life</span><span class="brand-caption">Ton quartier général</span></span>
+      </a>
+      <p class="nav-label">Espace personnel</p>
+      <nav>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#accueil" data-section="accueil"><span class="nav-icon" aria-hidden="true">⌂</span>Accueil</a></li>
+          <li><a class="nav-link" href="#tableau" data-section="tableau"><span class="nav-icon" aria-hidden="true">▦</span>Tableau de bord</a></li>
+          <li><a class="nav-link" href="#fichiers" data-section="fichiers"><span class="nav-icon" aria-hidden="true">▤</span>Fichiers</a></li>
+          <li><a class="nav-link" href="#assistant" data-section="assistant"><span class="nav-icon" aria-hidden="true">✦</span>Assistant</a></li>
+          <li><a class="nav-link" href="#parametres" data-section="parametres"><span class="nav-icon" aria-hidden="true">⚙</span>Paramètres</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-note"><strong>Ton espace, à ton rythme</strong>Une première version simple pour organiser tes idées et tes fichiers.</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <p class="topbar-title" id="titre-page">Accueil</p>
+          <p class="topbar-subtitle" id="sous-titre-page">Bienvenue dans ton quartier général</p>
+        </div>
+        <div class="avatar" aria-label="Profil personnel">OL</div>
+      </header>
+
+      <div class="content">
+        <section class="vue" id="accueil" aria-labelledby="titre-accueil">
+          <div class="hero">
+            <div class="hero-content">
+              <p class="eyebrow">Bienvenue dans ton espace</p>
+              <h1 id="titre-accueil">Ton quartier général, simplement.</h1>
+              <p>Un endroit à toi pour garder tes idées, organiser tes fichiers et avancer dans tes projets. Tout commence ici.</p>
+              <a class="button" href="#fichiers" data-section="fichiers">Explorer mes fichiers <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="stats-grid" aria-label="Résumé de ton espace">
+            <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">▤</span><span class="stat-card-label">Fichiers personnels</span><strong class="stat-card-value" id="nombre-fichiers">0</strong></article>
+            <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">✦</span><span class="stat-card-label">Assistant</span><strong class="stat-card-value">Prêt</strong></article>
+            <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">⌂</span><span class="stat-card-label">Ton espace</span><strong class="stat-card-value">À toi</strong></article>
+          </div>
+          <div class="section-heading"><div><h2>Accès rapide</h2><p>Retrouve en un geste les outils essentiels.</p></div></div>
+          <div class="quick-grid">
+            <a class="quick-card" href="#fichiers" data-section="fichiers"><span class="quick-card-icon" aria-hidden="true">▤</span><strong>Mes fichiers</strong><span>Créer et retrouver tes documents.</span></a>
+            <a class="quick-card" href="#assistant" data-section="assistant"><span class="quick-card-icon" aria-hidden="true">✦</span><strong>Assistant</strong><span>Utiliser une commande en français.</span></a>
+            <a class="quick-card" href="#parametres" data-section="parametres"><span class="quick-card-icon" aria-hidden="true">⚙</span><strong>Paramètres</strong><span>Personnaliser ton expérience.</span></a>
+          </div>
+        </section>
+
+        <section class="vue" id="tableau" aria-labelledby="titre-tableau" hidden>
+          <div class="page-heading"><div><p class="eyebrow">En un coup d’œil</p><h1 id="titre-tableau">Tableau de bord</h1><p>Voici les raccourcis et les informations de ton espace.</p></div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">▤</span><span class="stat-card-label">Fichiers enregistrés</span><strong class="stat-card-value" id="nombre-fichiers-page">0</strong></article>
+            <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">✦</span><span class="stat-card-label">Assistant</span><strong class="stat-card-value">Disponible</strong></article>
+            <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">✓</span><span class="stat-card-label">Langue de l’interface</span><strong class="stat-card-value">Français</strong></article>
+          </div>
+          <div class="section-heading"><div><h2>Que veux-tu faire ?</h2><p>Choisis une action pour continuer.</p></div></div>
+          <div class="quick-grid">
+            <button class="quick-card" id="nouveau-fichier-tableau" type="button"><span class="quick-card-icon" aria-hidden="true">＋</span><strong>Créer un fichier</strong><span>Commencer un nouveau document.</span></button>
+            <a class="quick-card" href="#fichiers" data-section="fichiers"><span class="quick-card-icon" aria-hidden="true">▤</span><strong>Gérer mes fichiers</strong><span>Modifier ou supprimer un document.</span></a>
+            <a class="quick-card" href="#assistant" data-section="assistant"><span class="quick-card-icon" aria-hidden="true">✦</span><strong>Demander à l’assistant</strong><span>Découvrir les commandes disponibles.</span></a>
+          </div>
+        </section>
+
+        <section class="vue" id="fichiers" aria-labelledby="titre-fichiers" hidden>
+          <div class="page-heading"><div><p class="eyebrow">Ton espace personnel</p><h1 id="titre-fichiers">Fichiers</h1><p>Crée des notes et documents, puis retrouve-les ici.</p></div><button class="button" id="nouveau-fichier" type="button"><span aria-hidden="true">＋</span> Nouveau fichier</button></div>
+          <section class="panel" id="editeur-fichier" aria-labelledby="titre-editeur" hidden>
+            <h2 id="titre-editeur">Nouveau fichier</h2>
+            <form id="formulaire-fichier">
+              <input id="id-fichier" type="hidden">
+              <div class="form-grid">
+                <div class="field field-full"><label for="nom-fichier">Nom du fichier</label><input class="input" id="nom-fichier" name="nom" maxlength="100" placeholder="Ex. Mes idées de projet" required></div>
+                <div class="field field-full"><label for="contenu-fichier">Contenu</label><textarea class="textarea" id="contenu-fichier" name="contenu" placeholder="Écris tes idées ici…"></textarea><span class="field-hint">Tes changements sont enregistrés dans le navigateur de cet appareil.</span></div>
+              </div>
+              <div class="form-actions"><button class="button" type="submit">Enregistrer</button><button class="button button-secondary" id="annuler-fichier" type="button">Annuler</button></div>
+            </form>
+          </section>
+          <div class="section-heading"><div><h2>Tous mes fichiers</h2><p>Enregistrés dans ce navigateur.</p></div></div>
+          <div class="file-list" id="liste-fichiers" aria-live="polite"></div>
+        </section>
+
+        <section class="vue" id="parametres" aria-labelledby="titre-parametres" hidden>
+          <div class="page-heading"><div><p class="eyebrow">À ton goût</p><h1 id="titre-parametres">Paramètres</h1><p>Quelques options simples pour personnaliser ton espace.</p></div></div>
+          <section class="panel">
+            <h2>Préférences d’affichage</h2>
+            <div class="setting-row"><div><strong>Mode compact</strong><p>Réduire l’espacement entre les éléments.</p></div><input class="switch" id="mode-compact" type="checkbox" aria-label="Activer le mode compact"></div>
+            <div class="setting-row"><div><strong>Notifications dans l’application</strong><p>Afficher un message après tes actions.</p></div><input class="switch" id="notifications" type="checkbox" checked aria-label="Activer les notifications dans l’application"></div>
+            <div class="setting-row"><div><strong>Langue</strong><p>L’interface de cette première version est en français.</p></div><span class="button button-secondary button-small" aria-label="Langue actuelle : français">Français</span></div>
+            <div class="form-actions"><button class="button" id="enregistrer-parametres" type="button">Enregistrer les paramètres</button><button class="button button-secondary" id="reinitialiser-parametres" type="button">Réinitialiser</button></div>
+          </section>
+          <section class="panel"><h2>À propos</h2><p class="field-hint">One Life est ton quartier général numérique personnel. Cette première version fonctionne sans compte ni service externe. Les fichiers restent stockés localement dans le navigateur utilisé.</p></section>
+        </section>
+
+        <section class="vue" id="assistant" aria-labelledby="titre-assistant" hidden>
+          <div class="page-heading"><div><p class="eyebrow">Commandes en français</p><h1 id="titre-assistant">Assistant</h1><p>Utilise les commandes proposées pour naviguer dans ton espace.</p></div></div>
+          <div class="assistant-layout">
+            <section class="panel chat-panel" aria-label="Conversation avec l’assistant">
+              <div class="chat-heading"><h2>Ton assistant One Life</h2><p>Il peut ouvrir les sections et préparer un nouveau fichier.</p></div>
+              <div class="chat-messages" id="messages-assistant" aria-live="polite" aria-relevant="additions">
+                <div class="chat-message">Bonjour ! Je peux t’aider à naviguer dans ton espace. Essaie une commande comme « nouveau fichier » ou « paramètres ».</div>
+              </div>
+              <form class="chat-form" id="formulaire-assistant">
+                <label class="field-hint" for="commande-assistant" hidden>Ta commande</label>
+                <input class="input" id="commande-assistant" type="text" autocomplete="off" placeholder="Écris une commande…" aria-label="Écris une commande en français" required>
+                <button class="button" type="submit">Envoyer</button>
+              </form>
+            </section>
+            <aside class="panel"><h2>Commandes disponibles</h2><p class="field-hint">Appuie sur une suggestion pour l’essayer.</p>
+              <ul class="command-list">
+                <li><button class="command-button" type="button" data-commande="nouveau fichier">Créer un nouveau fichier</button></li>
+                <li><button class="command-button" type="button" data-commande="mes fichiers">Voir mes fichiers</button></li>
+                <li><button class="command-button" type="button" data-commande="paramètres">Ouvrir les paramètres</button></li>
+                <li><button class="command-button" type="button" data-commande="tableau de bord">Ouvrir le tableau de bord</button></li>
+                <li><button class="command-button" type="button" data-commande="aide">Afficher l’aide</button></li>
+              </ul>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Navigation mobile">
+      <a class="nav-link" href="#accueil" data-section="accueil"><span class="nav-icon" aria-hidden="true">⌂</span>Accueil</a>
+      <a class="nav-link" href="#tableau" data-section="tableau"><span class="nav-icon" aria-hidden="true">▦</span>Tableau</a>
+      <a class="nav-link" href="#fichiers" data-section="fichiers"><span class="nav-icon" aria-hidden="true">▤</span>Fichiers</a>
+      <a class="nav-link" href="#assistant" data-section="assistant"><span class="nav-icon" aria-hidden="true">✦</span>Assistant</a>
+      <a class="nav-link" href="#parametres" data-section="parametres"><span class="nav-icon" aria-hidden="true">⚙</span>Réglages</a>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
