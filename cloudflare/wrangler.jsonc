@@ -4,9 +4,10 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-23",
   "workers_dev": true,
+  "ai": { "binding": "AI" },
   "vars": {
     "ALLOWED_ORIGIN": "https://bendero-off.github.io",
-    "JARVIS_MODEL": "gpt-6.3-astra",
-    "REVIEWER_MODEL": "gpt-6.3-astra"
+    "JARVIS_MODEL": "@cf/zai-org/glm-4.7-flash",
+    "REVIEWER_MODEL": "@cf/zai-org/glm-4.7-flash"
   }
 }
