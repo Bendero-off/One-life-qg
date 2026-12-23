@@ -94,6 +94,11 @@
     const config = lireConfig();
     if (!estConfigure()) throw new Error("L’IA externe n’est pas configurée ou activée.");
     const memoryContext = await chercherContexte(message);
+    const recent = window.JarvisMemory ? await window.JarvisMemory.lireRecents(14).catch(() => []) : [];
+    const history = recent.map(item => ({
+      role: item.utilisateur ? "user" : "assistant",
+      content: String(item.texte || "").slice(0, 1800)
+    })).filter(item => item.content);
     const response = await fetch(config.endpoint + "/api/chat", {
       method: "POST",
       headers: {
@@ -102,6 +107,7 @@
       },
       body: JSON.stringify({
         message,
+        history,
         memory_context: memoryContext,
         request_second_opinion: demanderSecondAvis(message, config)
       })
