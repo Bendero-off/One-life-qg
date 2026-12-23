@@ -1,0 +1,42 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+
+const html = readFileSync("index.html", "utf8");
+const js = readFileSync("js/app.js", "utf8");
+
+const requiredControls = [
+  "exporter-fichiers",
+  "ouvrir-import-fichiers",
+  "import-fichiers",
+  "restaurer-sauvegarde",
+  "etat-sauvegarde"
+];
+
+for (const id of requiredControls) {
+  assert.match(html, new RegExp(`id=["']${id}["']`), `Contrôle HTML manquant : ${id}`);
+}
+
+const requiredHandlers = [
+  '$("#exporter-fichiers")?.addEventListener("click", telechargerSauvegarde)',
+  '$("#ouvrir-import-fichiers")?.addEventListener("click", () => $("#import-fichiers")?.click())',
+  '$("#import-fichiers")?.addEventListener("change", importerFichiers)',
+  '$("#restaurer-sauvegarde")?.addEventListener("click", restaurerSauvegardeAutomatique)'
+];
+
+for (const handler of requiredHandlers) {
+  assert.ok(js.includes(handler), `Événement JavaScript manquant : ${handler}`);
+}
+
+for (const fn of [
+  "function telechargerSauvegarde()",
+  "async function importerFichiers(event)",
+  "function restaurerSauvegardeAutomatique()",
+  "function actualiserEtatSauvegarde()"
+]) {
+  assert.ok(js.includes(fn), `Fonction attendue absente : ${fn}`);
+}
+
+assert.ok(js.includes("5 * 1024 * 1024"), "La limite de taille d'import de 5 Mo doit rester active.");
+assert.ok(js.includes("one-life-qg-sauvegarde-auto"), "La clé de sauvegarde automatique doit être définie.");
+
+console.log("Contrôles One Life QG : OK");
