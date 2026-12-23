@@ -12,6 +12,8 @@
 - Restauration de la dernière sauvegarde automatique, après confirmation
 - Paramètres et préférences
 - Assistant avec des commandes simples en français
+- Historique de conversation persistant dans IndexedDB, sans plafond fixe de 40 messages
+- Recherche dans l’historique complet enregistré et affichage des 100 messages les plus récents
 - Interface responsive et navigation mobile
 - Mise en cache des ressources essentielles pour une utilisation hors ligne après le premier chargement
 
@@ -19,7 +21,7 @@
 
 Ouvre simplement `index.html` dans ton navigateur.
 
-Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. Ils ne sont pas synchronisés avec GitHub et ne sont pas automatiquement transférés vers un autre appareil. Après un premier chargement réussi en HTTPS, un service worker met en cache l’interface et ses ressources essentielles pour permettre de rouvrir l’application hors connexion. Les changements publiés nécessitent une connexion pour être récupérés.
+Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. L’historique de Jarvis est conservé dans IndexedDB : il n’est plus limité à 40 messages. Les données restent propres à ce navigateur et ne sont pas synchronisées avec GitHub ni automatiquement transférées vers un autre appareil. La capacité dépend de l’espace de stockage accordé par le navigateur ; ce n’est donc pas une mémoire illimitée ni une sauvegarde cloud. Après un premier chargement réussi en HTTPS, un service worker met en cache l’interface et ses ressources essentielles pour permettre de rouvrir l’application hors connexion. Les changements publiés nécessitent une connexion pour être récupérés.
 
 ### Sauvegardes et récupération
 
@@ -44,6 +46,7 @@ Ces contrôles sont des vérifications statiques. Ils ne remplacent pas un test 
 - `index.html` — structure de l’application
 - `css/styles.css` — mise en page responsive
 - `js/app.js` — navigation, fichiers, sauvegardes, paramètres et assistant
+- `js/memory.js` — mémoire persistante et recherche d’historique avec IndexedDB
 - `manifest.webmanifest` — métadonnées d’installation de l’application
 - `sw.js` — cache des ressources et repli hors ligne
 - `assets/one-life-icon.svg` — icône de l’application
