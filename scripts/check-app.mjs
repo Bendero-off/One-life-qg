@@ -39,6 +39,10 @@ for (const fn of [
 }
 
 assert.ok(html.includes('src="js/memory.js" defer'), "Le module de mémoire doit être chargé avant l’assistant.");
+assert.ok(html.includes('src="js/ai.js" defer'), "Le client IA doit être chargé avant l’assistant.");
+assert.ok(html.includes('id="ia-externe-active"'), "L’activation explicite de l’IA externe doit être disponible.");
+assert.ok(html.includes('id="ia-memoire-autorisee"'), "Le consentement aux extraits mémoire doit être explicite.");
+assert.ok(html.includes('id="ia-second-avis"'), "Le contrôle du second avis doit être présent.");
 assert.ok(memory.includes("indexedDB.open(DB_NAME, DB_VERSION)"), "La mémoire persistante doit utiliser IndexedDB.");
 assert.ok(memory.includes("importerExportChatGPT"), "L’import de conversations ChatGPT doit être disponible.");
 assert.ok(memory.includes("importerMemoires"), "L’import de souvenirs privés doit être disponible.");
@@ -47,6 +51,8 @@ assert.ok(js.includes("importerArchiveChatGPT"), "Le gestionnaire d’import doi
 assert.ok(js.includes("MAX_MESSAGES_AFFICHES = 100"), "L’interface doit limiter uniquement le nombre de messages affichés.");
 assert.ok(js.includes("historique|memoire"), "Les commandes de recherche mémoire doivent être présentes.");
 assert.ok(serviceWorker.includes('"./js/memory.js"'), "Le module mémoire doit être mis en cache hors ligne.");
+assert.ok(serviceWorker.includes('"./js/ai.js"'), "Le client IA doit être mis en cache hors ligne.");
+assert.ok(js.includes("window.JarvisAI.repondre(texte)"), "L’assistant doit pouvoir appeler le client IA.");
 assert.ok(js.includes("5 * 1024 * 1024"), "La limite de taille d'import de 5 Mo doit rester active.");
 assert.ok(js.includes("one-life-qg-sauvegarde-auto"), "La clé de sauvegarde automatique doit être définie.");
 assert.ok(js.includes('navigator.serviceWorker.register("./sw.js")'), "Le service worker doit être enregistré.");
