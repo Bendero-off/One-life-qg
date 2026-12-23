@@ -83,7 +83,7 @@ assert.ok(serviceWorker.includes("one-life-qg-static-v12"), "Le cache doit être
 const aiClient = readFileSync("js/ai.js", "utf8");
 const worker = readFileSync("cloudflare/worker.js", "utf8");
 const workerConfig = readFileSync("cloudflare/wrangler.jsonc", "utf8");
-assert.ok(aiClient.includes("lireRecents(14)"), "Le client doit envoyer le contexte conversationnel récent.");
+assert.ok(aiClient.includes("lireConversationCourante(14)"), "Le client doit envoyer le contexte conversationnel récent.");
 assert.ok(aiClient.includes("history,"), "Le client doit transmettre l'historique au Worker.");
 assert.ok(worker.includes("env.AI.run(model"), "Le Worker doit utiliser le binding Workers AI, sans clé OpenAI.");
 assert.ok(worker.includes("@cf/zai-org/glm-4.7-flash"), "Le modèle gratuit GLM-4.7-Flash doit être configuré.");
