@@ -11,7 +11,9 @@
 - Copie automatique de l’état précédent avant chaque enregistrement
 - Restauration de la dernière sauvegarde automatique, après confirmation
 - Paramètres et préférences
-- Assistant avec des commandes simples en français
+- Assistant local avec commandes en français et connexion IA externe facultative
+- Recherche locale de quelques extraits mémoire pertinents avant transmission (jamais l’archive complète par défaut)
+- Second avis API déclenché sur demande ou sujets importants, si activé
 - Historique de conversation persistant dans IndexedDB, sans plafond fixe de 40 messages
 - Recherche dans l’historique complet enregistré et affichage des 100 messages les plus récents
 - Import local de l’archive ChatGPT (`conversations.json`) avec dédoublonnage par conversation
@@ -61,6 +63,6 @@ Ces contrôles sont des vérifications statiques. Ils ne remplacent pas un test 
 - `scripts/check-app.mjs` — contrôles statiques
 - `.github/workflows/quality.yml` — workflow de vérification
 
-## Démonstration GitHub Pages
+## Connexion IA facultative\n\nLe client IA se trouve dans `js/ai.js` et le serveur Cloudflare Worker dans `cloudflare/`. La connexion reste désactivée par défaut. Pour le déploiement et les secrets, suis [`cloudflare/README.md`](cloudflare/README.md). La clé OpenAI et le jeton privé doivent rester dans les secrets Cloudflare ; le jeton d’accès de l’application est conservé dans la session du navigateur. Les appels API peuvent être facturés séparément de ChatGPT.\n\n## Démonstration GitHub Pages
 
 Dans les paramètres du dépôt GitHub, va dans **Pages**, puis dans **Source**, sélectionne **Deploy from a branch**. Choisis la branche `main`, le dossier `/ (root)`, puis enregistre.
