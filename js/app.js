@@ -659,8 +659,6 @@ async function traiterCommande(commande) {
         ajouterMessage("Historique effacé. Je repars de zéro.");
       }).catch(() => reponse("Je n’ai pas réussi à effacer la mémoire."));
     }
-  } else if (await repondreConversationLocale(texte, reponse)) {
-    return;
   } else if (window.JarvisAI?.estConfigure()) {
     reponse("Je réfléchis avec le modèle externe…");
     window.JarvisAI.repondre(texte).then(resultat => {
@@ -671,8 +669,10 @@ async function traiterCommande(commande) {
     }).catch(erreur => {
       reponse("Je n’ai pas pu joindre le serveur IA : " + erreur.message);
     });
+  } else if (await repondreConversationLocale(texte, reponse)) {
+    return;
   } else {
-    reponse("Je n’ai pas encore cette compétence. Écris « aide » pour voir mes commandes. L’IA externe n’est pas configurée ou activée ; je reste en mode local.");
+    reponse("Je t'écoute. Je peux retrouver des souvenirs et piloter les fonctions déjà disponibles dans le QG.");
   }
 }
 
