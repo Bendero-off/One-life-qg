@@ -362,7 +362,7 @@ function sauvegarderConversation() {
 function ajouterMessage(message, utilisateur = false) {
   const messages = $("#messages-assistant");
   const element = document.createElement("div");
-  element.className = \`chat-message\${utilisateur ? " chat-message-user" : ""}\`;
+  element.className = `chat-message${utilisateur ? " chat-message-user" : ""}`;
   element.textContent = message;
   messages.appendChild(element);
   while (messages.children.length > MAX_MESSAGES) messages.firstElementChild.remove();
@@ -384,7 +384,7 @@ function chargerConversation() {
   }
   historique.forEach(item => {
     const element = document.createElement("div");
-    element.className = \`chat-message\${item.utilisateur ? " chat-message-user" : ""}\`;
+    element.className = `chat-message${item.utilisateur ? " chat-message-user" : ""}`;
     element.textContent = item.texte;
     messages.appendChild(element);
   });
@@ -416,24 +416,24 @@ function traiterCommande(commande) {
       try {
         enregistrerFichiers(fichiers);
         actualiserListeFichiers();
-        reponse(\`C’est enregistré : « \${titre} ». Tu peux la retrouver dans Fichiers.\`);
+        reponse(`C’est enregistré : « ${titre} ». Tu peux la retrouver dans Fichiers.`);
       } catch (_) { reponse("Je n’ai pas pu enregistrer cette note : l’espace de stockage est peut-être plein."); }
     }
   } else if (/^(chercher|rechercher|trouve)\s+/.test(normalisee)) {
     const terme = texte.replace(/^(chercher|rechercher|trouve)\s+/i, "").trim().toLowerCase();
-    const resultats = fichiers.filter(f => \`\${f.nom} \${f.contenu}\`.toLowerCase().includes(terme));
-    if (!resultats.length) reponse(\`Je n’ai trouvé aucun fichier contenant « \${terme} ».\`);
-    else reponse(\`J’ai trouvé \${resultats.length} résultat(s) : \${resultats.slice(0, 8).map(f => f.nom).join(" ; ")}.\`);
+    const resultats = fichiers.filter(f => `${f.nom} ${f.contenu}`.toLowerCase().includes(terme));
+    if (!resultats.length) reponse(`Je n’ai trouvé aucun fichier contenant « ${terme} ».`);
+    else reponse(`J’ai trouvé ${resultats.length} résultat(s) : ${resultats.slice(0, 8).map(f => f.nom).join(" ; ")}.`);
   } else if (/^(ouvrir|modifier)\s+/.test(normalisee)) {
     const terme = texte.replace(/^(ouvrir|modifier)\s+/i, "").trim().toLowerCase();
     const fichier = fichiers.find(f => f.nom.toLowerCase().includes(terme));
-    if (!fichier) reponse(\`Je ne trouve pas de fichier dont le nom contient « \${terme} ».\`);
-    else { naviguer("fichiers"); ouvrirEditeur(fichier); reponse(\`J’ai ouvert « \${fichier.nom} » dans l’éditeur.\`); }
+    if (!fichier) reponse(`Je ne trouve pas de fichier dont le nom contient « ${terme} ».`);
+    else { naviguer("fichiers"); ouvrirEditeur(fichier); reponse(`J’ai ouvert « ${fichier.nom} » dans l’éditeur.`); }
   } else if (normalisee.includes("nouveau fichier") || normalisee.includes("creer un fichier")) {
     naviguer("fichiers"); ouvrirEditeur(); reponse("Éditeur ouvert. Donne un titre et écris ton contenu.");
   } else if (normalisee.includes("liste") || normalisee.includes("mes fichiers") || normalisee.includes("combien de fichiers")) {
     naviguer("fichiers");
-    reponse(fichiers.length ? \`Tu as \${fichiers.length} fichier(s) : \${fichiers.slice(0, 10).map(f => f.nom).join(" ; ")}.\` : "Tu n’as encore aucun fichier enregistré.");
+    reponse(fichiers.length ? `Tu as ${fichiers.length} fichier(s) : ${fichiers.slice(0, 10).map(f => f.nom).join(" ; ")}.` : "Tu n’as encore aucun fichier enregistré.");
   } else if (normalisee.includes("parametre") || normalisee.includes("reglage")) {
     naviguer("parametres"); reponse("Les paramètres sont ouverts.");
   } else if (normalisee.includes("tableau")) {
