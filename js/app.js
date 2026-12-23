@@ -493,12 +493,12 @@ function normaliserCommande(texte) {
 async function repondreConversationLocale(texte, reponse) {
   const question = normaliserCommande(texte);
 
-  if (/\\b(premieres questions|premiere question|devine|tu penses que je vais te demander)\\b/.test(question)) {
+  if (/\b(premieres questions|premiere question|devine|tu penses que je vais te demander)\b/.test(question)) {
     reponse("Je parierais sur trois tests : « Tu sais qui je suis ? », « Qu’est-ce que tu as retenu de mon histoire et de mes projets ? » et « Est-ce que tu sais me contredire plutôt que simplement me dire oui ? » C’est une déduction à partir de notre échange, pas une certitude. À toi de me noter. 🏴‍☠️");
     return true;
   }
 
-  if (/\\b(qui je suis|ce que tu sais de moi|qu est ce que tu sais sur moi|tu me connais)\\b/.test(question)) {
+  if (/\b(qui je suis|ce que tu sais de moi|qu est ce que tu sais sur moi|tu me connais)\b/.test(question)) {
     if (!window.JarvisMemory) {
       reponse("Je n’ai pas accès à ma mémoire longue durée dans cette version. Je peux seulement consulter les messages visibles ici.");
       return true;
@@ -523,8 +523,8 @@ async function repondreConversationLocale(texte, reponse) {
     return true;
   }
 
-  if (/\\b(quels sont nos projets|notre projet|one life|jarvis)\\b/.test(question) &&
-      /\\b(projet|construisons|construit|sais tu)\\b/.test(question)) {
+  if (/\b(quels sont nos projets|notre projet|one life|jarvis)\b/.test(question) &&
+      /\b(projet|construisons|construit|sais tu)\b/.test(question)) {
     reponse("Je sais que mon rôle ici est de t’aider à construire One Life QG : un espace personnel avec fichiers, notes, mémoire locale et, plus tard, une vraie conversation intelligente. Je peux te dire ce qui est déjà codé, mais je ne dois pas prétendre que les fonctions non connectées marchent déjà.");
     return true;
   }
@@ -583,7 +583,7 @@ function traiterCommande(commande) {
     else window.JarvisMemory.enregistrerMemoire("note-" + Date.now(), { type: "observation", texte: valeur })
       .then(() => reponse("Je conserve cette observation dans ma mémoire locale."))
       .catch(() => reponse("Je n’ai pas réussi à enregistrer cette mémoire."));
-  } else if (/^memoire\\s+profil\\b/.test(normalisee)) {
+  } else if (/^memoire\\s+profil\b/.test(normalisee)) {
     window.JarvisMemory.lireMemoires().then(memoires => {
       const lignes = memoires.map(item => item.value?.texte || JSON.stringify(item.value)).filter(Boolean);
       reponse(lignes.length ? "Souvenirs structurés : " + lignes.join(" | ") : "Aucun souvenir structuré importé pour le moment.");
