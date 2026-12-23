@@ -55,6 +55,27 @@
     });
   }
 
+  async function lireConversationCourante(limite = 14) {
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readonly");
+      const request = tx.objectStore(STORE).index("createdAt").openCursor(null, "prev");
+      const items = [];
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor || items.length >= limite) {
+          db.close();
+          resolve(items.reverse());
+          return;
+        }
+        const item = cursor.value;
+        if (!item.conversation || item.conversation === "jarvis-live") items.push(item);
+        cursor.continue();
+      };
+      request.onerror = () => { db.close(); reject(request.error || new Error("Lecture de la conversation courante impossible")); };
+    });
+  }
+
   async function rechercher(terme, limite = 30) {
     const db = await ouvrir();
     const cible = String(terme).toLocaleLowerCase("fr");
@@ -285,5 +306,5 @@
     });
   }
 
-  window.JarvisMemory = { ajouter, lireRecents, rechercher, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, creerDebrief, importerDebrief, effacer };
+  window.JarvisMemory = { ajouter, lireRecents, lireConversationCourante, rechercher, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, creerDebrief, importerDebrief, effacer };
 })();
