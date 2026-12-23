@@ -4,9 +4,12 @@
 
 ## Fonctionnalités
 
-- Page d’accueil
-- Tableau de bord
+- Page d’accueil et tableau de bord
 - Gestion locale des fichiers : créer, modifier et supprimer
+- Import de sauvegardes JSON et de notes TXT/Markdown
+- Export de tous les fichiers dans une sauvegarde JSON
+- Copie automatique de l’état précédent avant chaque enregistrement
+- Restauration de la dernière sauvegarde automatique, après confirmation
 - Paramètres et préférences
 - Assistant avec des commandes simples en français
 - Interface responsive et navigation mobile
@@ -15,14 +18,36 @@
 
 Ouvre simplement `index.html` dans ton navigateur.
 
-Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. Ils ne sont pas synchronisés avec GitHub.
+Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. Ils ne sont pas synchronisés avec GitHub et ne sont pas automatiquement transférés vers un autre appareil.
+
+### Sauvegardes et récupération
+
+- **Sauvegarde automatique :** avant chaque enregistrement, l’application tente de conserver une copie de l’état précédent dans le stockage local du navigateur.
+- **Restauration :** le bouton de restauration remplace les fichiers affichés par cette copie, après confirmation. L’état présent juste avant la restauration est conservé comme sauvegarde automatique.
+- **Export conseillé :** utilise régulièrement « Exporter tout » et conserve le fichier JSON dans un emplacement séparé (par exemple un espace cloud ou un ordinateur).
+- **Import :** les fichiers JSON, TXT et Markdown de 5 Mo maximum chacun peuvent être importés. Les notes TXT/Markdown deviennent des fichiers de l’application.
+
+**Limite importante :** la copie automatique locale ne protège pas contre l’effacement des données du navigateur, la perte de l’appareil ou une panne du stockage. Pour une sauvegarde indépendante, garde un export JSON hors de l’appareil.
+
+## Vérifications automatiques
+
+Le workflow GitHub Actions `.github/workflows/quality.yml` vérifie :
+
+- la syntaxe JavaScript de `js/app.js` avec `node --check` ;
+- la présence des commandes et contrôles principaux avec `scripts/check-app.mjs`.
+
+Ces contrôles sont des vérifications statiques. Ils ne remplacent pas un test manuel dans Safari ou un autre navigateur.
 
 ## Structure
 
 - `index.html` — structure de l’application
 - `css/styles.css` — mise en page responsive
-- `js/app.js` — navigation, fichiers, paramètres et assistant
+- `js/app.js` — navigation, fichiers, sauvegardes, paramètres et assistant
+- `manifest.webmanifest` — métadonnées d’installation de l’application
+- `assets/one-life-icon.svg` — icône de l’application
+- `scripts/check-app.mjs` — contrôles statiques
+- `.github/workflows/quality.yml` — workflow de vérification
 
 ## Démonstration GitHub Pages
 
-Dans les paramètres du dépôt GitHub, va dans **Pages**, puis dans **Source**, sélectionne **Deploy from a branch**. Choisis la branche `main`, le dossier `/ (root)`, puis enregistrer.
+Dans les paramètres du dépôt GitHub, va dans **Pages**, puis dans **Source**, sélectionne **Deploy from a branch**. Choisis la branche `main`, le dossier `/ (root)`, puis enregistre.
