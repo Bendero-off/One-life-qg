@@ -66,3 +66,7 @@ assert.ok(html.includes('id="importer-debrief"'), "L’import de débrief vers J
 assert.ok(js.includes("exporterDebriefCopilote"), "L’export de débrief doit être branché.");
 assert.ok(js.includes("importerDebriefCopilote"), "L’import de débrief doit être branché.");
 assert.ok(memory.includes("creerDebrief") && memory.includes("importerDebrief"), "La mémoire doit prendre en charge les deux sens du pont.");
+
+assert.ok(js.includes("async function repondreConversationLocale"), "Le mode local doit reconnaître quelques questions conversationnelles.");
+assert.ok(js.includes("premieres questions"), "Jarvis doit pouvoir deviner les premières questions.");
+assert.ok(js.includes("lireMemoires()"), "Jarvis doit pouvoir répondre à partir de ses souvenirs structurés.");
