@@ -78,6 +78,12 @@
 
         <section class="vue" id="fichiers" aria-labelledby="titre-fichiers" hidden>
           <div class="page-heading"><div><p class="eyebrow">Ton espace personnel</p><h1 id="titre-fichiers">Fichiers</h1><p>Crée des notes et documents, puis retrouve-les ici.</p></div><button class="button" id="nouveau-fichier" type="button"><span aria-hidden="true">＋</span> Nouveau fichier</button></div>
+          <div class="form-actions" aria-label="Importer ou exporter des fichiers">
+            <button class="button button-secondary" id="exporter-fichiers" type="button">Exporter tout</button>
+            <button class="button button-secondary" id="ouvrir-import-fichiers" type="button">Importer des fichiers</button>
+            <input id="import-fichiers" type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown" multiple hidden>
+          </div>
+          <p class="field-hint">Export complet en sauvegarde JSON. Importation de sauvegardes JSON ou de notes TXT/Markdown. Les données restent dans ce navigateur.</p>
           <section class="panel" id="editeur-fichier" aria-labelledby="titre-editeur" hidden>
             <h2 id="titre-editeur">Nouveau fichier</h2>
             <form id="formulaire-fichier">
