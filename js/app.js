@@ -504,6 +504,7 @@ async function retrouverContexteLocal(texte) {
     try {
       const resultats = await window.JarvisMemory.rechercher(mot, 80);
       for (const item of resultats) {
+        if (item.texte === texte) continue;
         const cle = item.id || [item.createdAt, item.texte].join("|");
         const precedent = candidats.get(cle) || { item, score: 0 };
         precedent.score += 1;
@@ -586,7 +587,7 @@ async function traiterCommande(commande) {
   const reponse = message => ajouterMessage(message);
 
   if (/^(aide|help|commandes|que sais tu faire)\b/.test(normalisee)) {
-    reponse("Voici mes commandes : « nouveau fichier » ; « note : titre | contenu » pour enregistrer directement ; « mes fichiers » ; « chercher mot-clé » ; « ouvrir nom » ; « paramètres » ; « tableau de bord » ; « accueil ».");
+    reponse("Bien sûr. Tu peux me parler normalement. Je peux créer des notes, retrouver tes fichiers et tes anciens messages, lire les souvenirs importés et naviguer dans ton QG. Pour créer une note directement : « note : titre | contenu ». Pour le reste, formule simplement ta demande ; si je ne peux pas encore le faire en mode local, je te le dirai clairement.");
   } else if (/^(note|memo)\s*[:：]/.test(normalisee)) {
     const deuxPoints = texte.indexOf(":");
     const separateur = texte.indexOf("|", deuxPoints + 1);
