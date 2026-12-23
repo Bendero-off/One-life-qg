@@ -1,6 +1,7 @@
 "use strict";
 
 const CLE_FICHIER = "one-life-qg-fichiers";
+const CLE_SAUVEGARDE_AUTO = "one-life-qg-sauvegarde-auto";
 
 const $ = (selecteur, parent = document) => parent.querySelector(selecteur);
 const $$ = (selecteur, parent = document) => [...parent.querySelectorAll(selecteur)];
@@ -15,8 +16,192 @@ function lireFichiers() {
   }
 }
 
+function lireSauvegardeAutomatique() {
+  try {
+    const sauvegarde = JSON.parse(localStorage.getItem(CLE_SAUVEGARDE_AUTO) || "null");
+    if (!sauvegarde || !Array.isArray(sauvegarde.fichiers)) return null;
+    if (typeof sauvegarde.sauvegardeLe !== "string" || Number.isNaN(Date.parse(sauvegarde.sauvegardeLe))) return null;
+    return sauvegarde;
+  } catch (_) {
+    return null;
+  }
+}
+
+function actualiserEtatSauvegarde() {
+  const etat = $("#etat-sauvegarde");
+  const bouton = $("#restaurer-sauvegarde");
+  if (!etat || !bouton) return;
+
+  const sauvegarde = lireSauvegardeAutomatique();
+  bouton.disabled = !sauvegarde;
+  etat.textContent = sauvegarde
+    ? `Dernière sauvegarde automatique : ${dateLisible(sauvegarde.sauvegardeLe)}. Conservée sur cet appareil.`
+    : "La sauvegarde automatique sera créée après ton prochain enregistrement.";
+}
+
 function enregistrerFichiers(fichiers) {
+  const contenuActuel = localStorage.getItem(CLE_FICHIER);
+  if (contenuActuel !== null) {
+    try {
+      const fichiersActuels = JSON.parse(contenuActuel);
+      if (Array.isArray(fichiersActuels)) {
+        const sauvegarde = {
+          format: "one-life-qg-auto",
+          version: 1,
+          sauvegardeLe: new Date().toISOString(),
+          fichiers: fichiersActuels
+        };
+        try {
+          localStorage.setItem(CLE_SAUVEGARDE_AUTO, JSON.stringify(sauvegarde));
+        } catch (_) {
+          // La sauvegarde secondaire ne doit pas bloquer l'enregistrement principal.
+        }
+      }
+    } catch (_) {
+      // Ne pas remplacer une sauvegarde saine par des données illisibles.
+    }
+  }
+
   localStorage.setItem(CLE_FICHIER, JSON.stringify(fichiers));
+  actualiserEtatSauvegarde();
+}
+
+function restaurerSauvegardeAutomatique() {
+  const sauvegarde = lireSauvegardeAutomatique();
+  if (!sauvegarde) {
+    afficherToast("Aucune sauvegarde automatique disponible.");
+    return;
+  }
+
+  const date = dateLisible(sauvegarde.sauvegardeLe);
+  if (!window.confirm(`Restaurer la sauvegarde du ${date} ? Les fichiers actuellement affichés seront remplacés.`)) return;
+
+  const fichiersActuels = lireFichiers();
+  try {
+    localStorage.setItem(CLE_SAUVEGARDE_AUTO, JSON.stringify({
+      format: "one-life-qg-auto",
+      version: 1,
+      sauvegardeLe: new Date().toISOString(),
+      fichiers: fichiersActuels
+    }));
+    localStorage.setItem(CLE_FICHIER, JSON.stringify(sauvegarde.fichiers));
+    actualiserListeFichiers();
+    actualiserEtatSauvegarde();
+    afficherToast("Sauvegarde restaurée.");
+  } catch (_) {
+    afficherToast("Restauration impossible : espace de stockage insuffisant.");
+  }
+}
+
+function telechargerSauvegarde() {
+  const sauvegarde = {
+    format: "one-life-qg",
+    version: 1,
+    exporteLe: new Date().toISOString(),
+    fichiers: lireFichiers()
+  };
+  const blob = new Blob([JSON.stringify(sauvegarde, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const lien = document.createElement("a");
+  lien.href = url;
+  lien.download = `one-life-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  URL.revokeObjectURL(url);
+  afficherToast("Sauvegarde téléchargée.");
+}
+
+function normaliserFichierImporte(fichier) {
+  if (!fichier || typeof fichier !== "object" || Array.isArray(fichier)) return null;
+  if (typeof fichier.nom !== "string" || typeof fichier.contenu !== "string") return null;
+  const nom = fichier.nom.trim().slice(0, 100);
+  if (!nom) return null;
+  const modifieLe = typeof fichier.modifieLe === "string" && !Number.isNaN(Date.parse(fichier.modifieLe))
+    ? fichier.modifieLe
+    : new Date().toISOString();
+  return {
+    id: typeof fichier.id === "string" && fichier.id ? fichier.id : identifiant(),
+    nom,
+    contenu: fichier.contenu,
+    modifieLe
+  };
+}
+
+async function importerFichiers(event) {
+  const champ = event.currentTarget;
+  const selections = [...(champ.files || [])];
+  if (!selections.length) return;
+
+  let ajoutes = 0;
+  let ignores = 0;
+  const fichiersExistants = lireFichiers();
+  const ids = new Set(fichiersExistants.map(fichier => fichier.id));
+
+  for (const fichier of selections) {
+    try {
+      if (fichier.size > 5 * 1024 * 1024) {
+        ignores += 1;
+        continue;
+      }
+
+      const contenu = await fichier.text();
+      const extension = fichier.name.toLowerCase().split(".").pop();
+
+      if (extension === "txt" || extension === "md") {
+        fichiersExistants.unshift({
+          id: identifiant(),
+          nom: fichier.name.replace(/\.(txt|md)$/i, "").slice(0, 100) || "Document importé",
+          contenu,
+          modifieLe: new Date().toISOString()
+        });
+        ajoutes += 1;
+        continue;
+      }
+
+      if (extension !== "json") {
+        ignores += 1;
+        continue;
+      }
+
+      const donnees = JSON.parse(contenu);
+      const liste = Array.isArray(donnees) ? donnees : donnees?.fichiers;
+      if (!Array.isArray(liste)) {
+        ignores += 1;
+        continue;
+      }
+
+      for (const element of liste) {
+        const normalise = normaliserFichierImporte(element);
+        if (!normalise) {
+          ignores += 1;
+          continue;
+        }
+        if (ids.has(normalise.id)) normalise.id = identifiant();
+        ids.add(normalise.id);
+        fichiersExistants.unshift(normalise);
+        ajoutes += 1;
+      }
+    } catch (_) {
+      ignores += 1;
+    }
+  }
+
+  if (ajoutes) {
+    try {
+      enregistrerFichiers(fichiersExistants);
+      actualiserListeFichiers();
+    } catch (_) {
+      afficherToast("Import impossible : espace de stockage insuffisant.");
+      champ.value = "";
+      return;
+    }
+  }
+
+  champ.value = "";
+  afficherToast(ajoutes
+    ? `${ajoutes} fichier(s) importé(s)${ignores ? ` ; ${ignores} ignoré(s)` : ""}.`
+    : "Aucun fichier valide à importer.");
 }
 
 function afficherToast(message) {
@@ -247,6 +432,11 @@ function initialiser() {
     }
   });
 
+  $("#restaurer-sauvegarde")?.addEventListener("click", restaurerSauvegardeAutomatique);
+  $("#exporter-fichiers")?.addEventListener("click", telechargerSauvegarde);
+  $("#ouvrir-import-fichiers")?.addEventListener("click", () => $("#import-fichiers")?.click());
+  $("#import-fichiers")?.addEventListener("change", importerFichiers);
+
   $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
   $$("[data-commande]").forEach(bouton => {
     bouton.addEventListener("click", () => traiterCommande(bouton.dataset.commande));
@@ -266,6 +456,7 @@ function initialiser() {
   chargerParametres();
   document.body.classList.toggle("mode-compact", localStorage.getItem("one-life-qg-mode-compact") === "oui");
   actualiserListeFichiers();
+  actualiserEtatSauvegarde();
   ouvrirDepuisAdresse();
 }
 
