@@ -490,7 +490,18 @@ function traiterCommande(commande) {
     naviguer("tableau"); reponse("Tableau de bord ouvert.");
   } else if (normalisee.includes("accueil")) {
     naviguer("accueil"); reponse("Retour à l’accueil.");
-  } else if (/^(historique|memoire)\s+(chercher|rechercher)\s+/.test(normalisee)) {
+  } else if (/^memoire\\s+noter\\s*[:：]/.test(normalisee)) {
+    const valeur = texte.replace(/^mémoire\\s+noter\\s*[:：]/i, "").trim();
+    if (!valeur) reponse("Écris ce que tu veux conserver après « mémoire noter : ».");
+    else window.JarvisMemory.enregistrerMemoire("note-" + Date.now(), { type: "observation", texte: valeur })
+      .then(() => reponse("Je conserve cette observation dans ma mémoire locale."))
+      .catch(() => reponse("Je n’ai pas réussi à enregistrer cette mémoire."));
+  } else if (/^memoire\\s+profil\\b/.test(normalisee)) {
+    window.JarvisMemory.lireMemoires().then(memoires => {
+      const lignes = memoires.map(item => item.value?.texte || JSON.stringify(item.value)).filter(Boolean);
+      reponse(lignes.length ? "Souvenirs structurés : " + lignes.join(" | ") : "Aucun souvenir structuré importé pour le moment.");
+    }).catch(() => reponse("Je n’ai pas réussi à lire les souvenirs."));
+  } else if (/^(historique|memoire)\\s+(chercher|rechercher)\\s+/.test(normalisee)) {
     const terme = texte.replace(/^(historique|mémoire|memoire)\s+(chercher|rechercher)\s+/i, "").trim();
     if (!terme) reponse("Indique un mot ou une expression à retrouver.");
     else if (!window.JarvisMemory) reponse("La mémoire longue durée n’est pas disponible dans cette version.");
