@@ -78,7 +78,7 @@ assert.ok(readFileSync("css/styles.css", "utf8").includes("--accent: #c62828"), 
 assert.ok(js.includes("async function retrouverContexteLocal"), "La conversation locale doit rechercher des souvenirs pertinents.");
 assert.ok(js.includes("Je t'écoute, capitaine."), "Le mode local doit répondre naturellement aux messages libres.");
 assert.ok(js.includes("Je ne te renvoie plus vers une liste de commandes."), "Le mode local doit éviter le blocage sur les commandes.");
-assert.ok(serviceWorker.includes("one-life-qg-static-v10"), "Le cache doit être renouvelé après les changements conversationnels.");
+assert.ok(serviceWorker.includes("one-life-qg-static-v11"), "Le cache doit être renouvelé après les changements conversationnels.");
 
 const aiClient = readFileSync("js/ai.js", "utf8");
 const worker = readFileSync("cloudflare/worker.js", "utf8");
