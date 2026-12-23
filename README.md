@@ -13,12 +13,13 @@
 - Paramètres et préférences
 - Assistant avec des commandes simples en français
 - Interface responsive et navigation mobile
+- Mise en cache des ressources essentielles pour une utilisation hors ligne après le premier chargement
 
 ## Utilisation
 
 Ouvre simplement `index.html` dans ton navigateur.
 
-Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. Ils ne sont pas synchronisés avec GitHub et ne sont pas automatiquement transférés vers un autre appareil.
+Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. Ils ne sont pas synchronisés avec GitHub et ne sont pas automatiquement transférés vers un autre appareil. Après un premier chargement réussi en HTTPS, un service worker met en cache l’interface et ses ressources essentielles pour permettre de rouvrir l’application hors connexion. Les changements publiés nécessitent une connexion pour être récupérés.
 
 ### Sauvegardes et récupération
 
@@ -44,6 +45,7 @@ Ces contrôles sont des vérifications statiques. Ils ne remplacent pas un test 
 - `css/styles.css` — mise en page responsive
 - `js/app.js` — navigation, fichiers, sauvegardes, paramètres et assistant
 - `manifest.webmanifest` — métadonnées d’installation de l’application
+- `sw.js` — cache des ressources et repli hors ligne
 - `assets/one-life-icon.svg` — icône de l’application
 - `scripts/check-app.mjs` — contrôles statiques
 - `.github/workflows/quality.yml` — workflow de vérification
