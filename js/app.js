@@ -19,6 +19,117 @@ function enregistrerFichiers(fichiers) {
   localStorage.setItem(CLE_FICHIER, JSON.stringify(fichiers));
 }
 
+function telechargerSauvegarde() {
+  const sauvegarde = {
+    format: "one-life-qg",
+    version: 1,
+    exporteLe: new Date().toISOString(),
+    fichiers: lireFichiers()
+  };
+  const blob = new Blob([JSON.stringify(sauvegarde, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const lien = document.createElement("a");
+  lien.href = url;
+  lien.download = `one-life-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  URL.revokeObjectURL(url);
+  afficherToast("Sauvegarde téléchargée.");
+}
+
+function normaliserFichierImporte(fichier) {
+  if (!fichier || typeof fichier !== "object" || Array.isArray(fichier)) return null;
+  if (typeof fichier.nom !== "string" || typeof fichier.contenu !== "string") return null;
+  const nom = fichier.nom.trim().slice(0, 100);
+  if (!nom) return null;
+  const modifieLe = typeof fichier.modifieLe === "string" && !Number.isNaN(Date.parse(fichier.modifieLe))
+    ? fichier.modifieLe
+    : new Date().toISOString();
+  return {
+    id: typeof fichier.id === "string" && fichier.id ? fichier.id : identifiant(),
+    nom,
+    contenu: fichier.contenu,
+    modifieLe
+  };
+}
+
+async function importerFichiers(event) {
+  const champ = event.currentTarget;
+  const selections = [...(champ.files || [])];
+  if (!selections.length) return;
+
+  let ajoutes = 0;
+  let ignores = 0;
+  const fichiersExistants = lireFichiers();
+  const ids = new Set(fichiersExistants.map(fichier => fichier.id));
+
+  for (const fichier of selections) {
+    try {
+      if (fichier.size > 5 * 1024 * 1024) {
+        ignores += 1;
+        continue;
+      }
+
+      const contenu = await fichier.text();
+      const extension = fichier.name.toLowerCase().split(".").pop();
+
+      if (extension === "txt" || extension === "md") {
+        fichiersExistants.unshift({
+          id: identifiant(),
+          nom: fichier.name.replace(/\.(txt|md)$/i, "").slice(0, 100) || "Document importé",
+          contenu,
+          modifieLe: new Date().toISOString()
+        });
+        ajoutes += 1;
+        continue;
+      }
+
+      if (extension !== "json") {
+        ignores += 1;
+        continue;
+      }
+
+      const donnees = JSON.parse(contenu);
+      const liste = Array.isArray(donnees) ? donnees : donnees?.fichiers;
+      if (!Array.isArray(liste)) {
+        ignores += 1;
+        continue;
+      }
+
+      for (const element of liste) {
+        const normalise = normaliserFichierImporte(element);
+        if (!normalise) {
+          ignores += 1;
+          continue;
+        }
+        if (ids.has(normalise.id)) normalise.id = identifiant();
+        ids.add(normalise.id);
+        fichiersExistants.unshift(normalise);
+        ajoutes += 1;
+      }
+    } catch (_) {
+      ignores += 1;
+    }
+  }
+
+  if (ajoutes) {
+    try {
+      enregistrerFichiers(fichiersExistants);
+      actualiserListeFichiers();
+    } catch (_) {
+      afficherToast("Import impossible : espace de stockage insuffisant.");
+      champ.value = "";
+      return;
+    }
+  }
+
+  champ.value = "";
+  afficherToast(ajoutes
+    ? `${ajoutes} fichier(s) importé(s)${ignores ? ` ; ${ignores} ignoré(s)` : ""}.`
+    : "Aucun fichier valide à importer.");
+}
+
 function afficherToast(message) {
   const toast = $("#toast");
   if (!toast) return;
@@ -246,6 +357,10 @@ function initialiser() {
       if (fichier) ouvrirEditeur(fichier);
     }
   });
+
+  $("#exporter-fichiers")?.addEventListener("click", telechargerSauvegarde);
+  $("#ouvrir-import-fichiers")?.addEventListener("click", () => $("#import-fichiers")?.click());
+  $("#import-fichiers")?.addEventListener("change", importerFichiers);
 
   $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
   $$("[data-commande]").forEach(bouton => {
