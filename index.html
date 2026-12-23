@@ -128,22 +128,48 @@
         </section>
 
         <section class="vue" id="assistant" aria-labelledby="titre-assistant" hidden>
-          <div class="page-heading"><div><p class="eyebrow">Commandes en français</p><h1 id="titre-assistant">Assistant</h1><p>Ton histoire, tes conversations et tes souvenirs peuvent être conservés ici, sur ton appareil.</p></div></div>
-          <section class="panel" aria-labelledby="titre-pont-copilotes">
-            <h2 id="titre-pont-copilotes">Pont entre Jarvis et mon copilote</h2>
-            <p class="field-hint">Crée un débrief privé avec les 200 derniers messages et les souvenirs structurés de Jarvis. Tu peux le joindre à une nouvelle conversation ChatGPT pour reprendre le fil. L’import du débrief reçu se fait localement.</p>
-            <div class="form-actions">
-              <button class="button" id="exporter-debrief" type="button">Préparer le débrief pour ChatGPT</button>
-              <label class="button button-secondary" for="importer-debrief">Importer un débrief reçu</label>
-              <input id="importer-debrief" type="file" accept=".json,application/json" hidden>
+          <div class="page-heading"><div><p class="eyebrow">Ton espace de discussion</p><h1 id="titre-assistant">Parle à Jarvis</h1><p>Pose tes questions naturellement. Tu peux discuter ici comme dans une conversation, pas seulement lancer des commandes.</p></div></div>
+
+          <section class="panel chat-panel chat-panel-primary" aria-label="Conversation avec Jarvis">
+            <div class="chat-heading"><h2>Jarvis <span class="chat-status">• Mémoire locale</span></h2><p>Ton copilote de bord. Il peut consulter les souvenirs importés et t’aider à piloter One Life.</p></div>
+            <div class="chat-messages" id="messages-assistant" aria-live="polite" aria-relevant="additions">
+              <div class="chat-message">Salut capitaine ! Pose-moi une question comme tu le ferais avec ton copilote. Si je ne sais pas, je te le dirai franchement.</div>
             </div>
-            <p class="field-hint" id="etat-pont-copilotes" role="status">Aucun échange de débrief effectué dans cette session.</p>
-            <p class="field-hint">Attention : ce fichier peut contenir des informations personnelles. Garde-le privé et vérifie son contenu avant de le partager.</p>
+            <form class="chat-form" id="formulaire-assistant">
+              <label class="field-hint" for="commande-assistant" hidden>Ton message</label>
+              <input class="input" id="commande-assistant" type="text" autocomplete="off" placeholder="Parle-moi… Pose ta question à Jarvis" aria-label="Écris ton message à Jarvis" required>
+              <button class="button" type="submit">Envoyer</button>
+            </form>
           </section>
+
+          <div class="assistant-layout assistant-tools-layout">
+            <aside class="panel"><h2>Commandes rapides</h2><p class="field-hint">Des raccourcis pour piloter ton QG. Tu peux aussi simplement me les demander dans la conversation.</p>
+              <ul class="command-list">
+                <li><button class="command-button" type="button" data-commande="nouveau fichier">Créer un nouveau fichier</button></li>
+                <li><button class="command-button" type="button" data-commande="mes fichiers">Voir mes fichiers</button></li>
+                <li><button class="command-button" type="button" data-commande="paramètres">Ouvrir les paramètres</button></li>
+                <li><button class="command-button" type="button" data-commande="tableau de bord">Ouvrir le tableau de bord</button></li>
+                <li><button class="command-button" type="button" data-commande="aide">Afficher l’aide</button></li>
+              </ul>
+            </aside>
+            <section class="panel" aria-labelledby="titre-pont-copilotes">
+              <h2 id="titre-pont-copilotes">Pont entre Jarvis et mon copilote</h2>
+              <p class="field-hint">Prépare un débrief privé avec les 200 derniers messages et les souvenirs structurés de Jarvis. Tu peux le joindre à ChatGPT pour reprendre le fil. L’import du débrief reçu se fait localement.</p>
+              <div class="form-actions">
+                <button class="button" id="exporter-debrief" type="button">Préparer le débrief pour ChatGPT</button>
+                <label class="button button-secondary" for="importer-debrief">Importer un débrief reçu</label>
+                <input id="importer-debrief" type="file" accept=".json,application/json" hidden>
+              </div>
+              <p class="field-hint" id="etat-pont-copilotes" role="status">Aucun échange de débrief effectué dans cette session.</p>
+              <p class="field-hint">Ce fichier peut contenir des informations personnelles : garde-le privé.</p>
+            </section>
+          </div>
+
           <div class="panel memory-import-panel"><h2>Importer notre histoire</h2><p class="field-hint">Sélectionne <strong>conversations.json</strong> depuis ton export ChatGPT, ou notre fichier privé de souvenirs Jarvis. L’import se fait localement dans ce navigateur ; rien n’est envoyé à GitHub.</p><label class="button button-secondary" for="import-chatgpt">Importer l’export ChatGPT</label><input id="import-chatgpt" type="file" accept=".json,application/json" hidden><p class="field-hint" id="etat-import-chatgpt" role="status">Aucune archive importée pour le moment.</p></div>
+
           <section class="panel" aria-labelledby="titre-connexion-ia">
-            <h2 id="titre-connexion-ia">Connexion à l’IA externe</h2>
-            <p class="field-hint">Cette connexion reste désactivée tant que tu ne l’actives pas. L’API OpenAI est facturée séparément de ChatGPT. N’active pas l’option avant d’avoir défini ton budget API.</p>
+            <h2 id="titre-connexion-ia">Réglages techniques de l’IA</h2>
+            <p class="field-hint">L’IA externe reste désactivée tant qu’elle n’est pas configurée. L’API OpenAI est facturée séparément de ChatGPT. N’active pas cette option avant d’avoir défini ton budget API.</p>
             <div class="field">
               <label for="ia-api-url">Adresse de ton serveur Cloudflare</label>
               <input class="input" id="ia-api-url" type="url" inputmode="url" placeholder="https://one-life-jarvis-api.ton-compte.workers.dev">
@@ -159,28 +185,6 @@
             <div class="form-actions"><button class="button" id="enregistrer-connexion-ia" type="button">Enregistrer la configuration</button></div>
             <p class="field-hint" id="etat-connexion-ia" role="status">IA externe désactivée.</p>
           </section>
-          <div class="assistant-layout">
-            <section class="panel chat-panel" aria-label="Conversation avec Jarvis">
-              <div class="chat-heading"><h2>Jarvis</h2><p>Ton copilote local : il retrouve tes notes, gère tes fichiers et pilote ton QG.</p></div>
-              <div class="chat-messages" id="messages-assistant" aria-live="polite" aria-relevant="additions">
-                <div class="chat-message">Bonjour ! Je peux t’aider à naviguer dans ton espace. Essaie une commande comme « nouveau fichier » ou « paramètres ».</div>
-              </div>
-              <form class="chat-form" id="formulaire-assistant">
-                <label class="field-hint" for="commande-assistant" hidden>Ta commande</label>
-                <input class="input" id="commande-assistant" type="text" autocomplete="off" placeholder="Demande quelque chose à Jarvis…" aria-label="Écris une commande à Jarvis en français" required>
-                <button class="button" type="submit">Envoyer</button>
-              </form>
-            </section>
-            <aside class="panel"><h2>Commandes disponibles</h2><p class="field-hint">Appuie sur une suggestion pour l’essayer.</p>
-              <ul class="command-list">
-                <li><button class="command-button" type="button" data-commande="nouveau fichier">Créer un nouveau fichier</button></li>
-                <li><button class="command-button" type="button" data-commande="mes fichiers">Voir mes fichiers</button></li>
-                <li><button class="command-button" type="button" data-commande="paramètres">Ouvrir les paramètres</button></li>
-                <li><button class="command-button" type="button" data-commande="tableau de bord">Ouvrir le tableau de bord</button></li>
-                <li><button class="command-button" type="button" data-commande="aide">Afficher l’aide</button></li>
-              </ul>
-            </aside>
-          </div>
         </section>
       </div>
     </main>
