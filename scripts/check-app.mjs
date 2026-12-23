@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 const html = readFileSync("index.html", "utf8");
 const js = readFileSync("js/app.js", "utf8");
+const memory = readFileSync("js/memory.js", "utf8");
 const serviceWorker = readFileSync("sw.js", "utf8");
 
 const requiredControls = [
@@ -37,6 +38,11 @@ for (const fn of [
   assert.ok(js.includes(fn), `Fonction attendue absente : ${fn}`);
 }
 
+assert.ok(html.includes('src="js/memory.js" defer'), "Le module de mémoire doit être chargé avant l’assistant.");
+assert.ok(memory.includes("indexedDB.open(DB_NAME, DB_VERSION)"), "La mémoire persistante doit utiliser IndexedDB.");
+assert.ok(js.includes("MAX_MESSAGES_AFFICHES = 100"), "L’interface doit limiter uniquement le nombre de messages affichés.");
+assert.ok(js.includes("historique|memoire"), "Les commandes de recherche mémoire doivent être présentes.");
+assert.ok(serviceWorker.includes('"./js/memory.js"'), "Le module mémoire doit être mis en cache hors ligne.");
 assert.ok(js.includes("5 * 1024 * 1024"), "La limite de taille d'import de 5 Mo doit rester active.");
 assert.ok(js.includes("one-life-qg-sauvegarde-auto"), "La clé de sauvegarde automatique doit être définie.");
 assert.ok(js.includes('navigator.serviceWorker.register("./sw.js")'), "Le service worker doit être enregistré.");
