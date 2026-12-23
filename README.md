@@ -34,6 +34,12 @@ Les fichiers créés dans l’application sont enregistrés localement dans le n
 
 **Limite importante :** la copie automatique locale ne protège pas contre l’effacement des données du navigateur, la perte de l’appareil ou une panne du stockage. Pour une sauvegarde indépendante, garde un export JSON hors de l’appareil.
 
+## Prochaine étape : Jarvis à double avis
+
+L'architecture cible et ses règles de sécurité sont documentées dans [`docs/architecture-double-avis.md`](docs/architecture-double-avis.md). Le protocole d'évaluation du réviseur et les scénarios de test sont dans [`docs/protocole-testeur-jarvis.md`](docs/protocole-testeur-jarvis.md).
+
+**Important :** ces documents préparent la connexion, mais aucune IA externe ni double consultation n'est encore active. GitHub Pages ne peut pas protéger une clé API ; un serveur privé authentifié est nécessaire. Aucun secret ou souvenir personnel ne doit être commité dans ce dépôt public.
+
 ## Vérifications automatiques
 
 Le workflow GitHub Actions `.github/workflows/quality.yml` vérifie :
