@@ -407,6 +407,13 @@ function appliquerParametres() {
   afficherToast("Paramètres enregistrés.");
 }
 
+function enregistrerServiceWorker() {
+  if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+
+  navigator.serviceWorker.register("./sw.js")
+    .catch(erreur => console.warn("Le mode hors ligne n’a pas pu être activé.", erreur));
+}
+
 function initialiser() {
   $$("[data-section]").forEach(lien => {
     lien.addEventListener("click", event => {
@@ -458,6 +465,7 @@ function initialiser() {
   actualiserListeFichiers();
   actualiserEtatSauvegarde();
   ouvrirDepuisAdresse();
+  enregistrerServiceWorker();
 }
 
 if (document.readyState === "loading") {
