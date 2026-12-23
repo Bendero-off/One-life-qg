@@ -580,7 +580,8 @@ function initialiser() {
   $("#import-fichiers")?.addEventListener("change", importerFichiers);
 
   chargerConversation();
-  $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);\n  $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
+  $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
+  $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
   $$("[data-commande]").forEach(bouton => {
     bouton.addEventListener("click", () => traiterCommande(bouton.dataset.commande));
   });
