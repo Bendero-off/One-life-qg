@@ -2,15 +2,14 @@
 
 (() => {
   const DB_NAME = "one-life-jarvis-memory";
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE = "messages";
+  const MEMORIES = "memories";
+  const IMPORTS = "imports";
 
   function ouvrir() {
     return new Promise((resolve, reject) => {
-      if (!("indexedDB" in window)) {
-        reject(new Error("IndexedDB indisponible"));
-        return;
-      }
+      if (!("indexedDB" in window)) return reject(new Error("IndexedDB indisponible"));
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
         const db = request.result;
@@ -18,28 +17,27 @@
           const store = db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
           store.createIndex("createdAt", "createdAt", { unique: false });
         }
+        if (!db.objectStoreNames.contains(MEMORIES)) db.createObjectStore(MEMORIES, { keyPath: "key" });
+        if (!db.objectStoreNames.contains(IMPORTS)) db.createObjectStore(IMPORTS, { keyPath: "id" });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error || new Error("Ouverture impossible"));
     });
   }
 
-  async function transaction(mode, action) {
+  async function ajouter(texte, utilisateur = false, details = {}) {
     const db = await ouvrir();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, mode);
-      const store = tx.objectStore(STORE);
-      let result;
-      try { result = action(store); } catch (error) { db.close(); reject(error); return; }
-      tx.oncomplete = () => { db.close(); resolve(result?.result); };
-      tx.onerror = () => { db.close(); reject(tx.error || new Error("Transaction impossible")); };
-      tx.onabort = () => { db.close(); reject(tx.error || new Error("Transaction annulée")); };
+      const tx = db.transaction(STORE, "readwrite");
+      const request = tx.objectStore(STORE).add({
+        texte: String(texte), utilisateur: Boolean(utilisateur),
+        createdAt: details.createdAt || new Date().toISOString(),
+        source: details.source || "jarvis",
+        conversation: details.conversation || "jarvis-live"
+      });
+      tx.oncomplete = () => { db.close(); resolve(request.result); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Enregistrement impossible")); };
     });
-  }
-
-  async function ajouter(texte, utilisateur = false) {
-    const record = { texte: String(texte), utilisateur: Boolean(utilisateur), createdAt: new Date().toISOString() };
-    return transaction("readwrite", store => store.add(record));
   }
 
   async function lireRecents(limite = 100) {
@@ -50,13 +48,8 @@
       const items = [];
       request.onsuccess = () => {
         const cursor = request.result;
-        if (cursor && items.length < limite) {
-          items.push(cursor.value);
-          cursor.continue();
-        } else {
-          db.close();
-          resolve(items.reverse());
-        }
+        if (cursor && items.length < limite) { items.push(cursor.value); cursor.continue(); }
+        else { db.close(); resolve(items.reverse()); }
       };
       request.onerror = () => { db.close(); reject(request.error || new Error("Lecture impossible")); };
     });
@@ -71,11 +64,7 @@
       const items = [];
       request.onsuccess = () => {
         const cursor = request.result;
-        if (!cursor || items.length >= limite) {
-          db.close();
-          resolve(items.reverse());
-          return;
-        }
+        if (!cursor || items.length >= limite) { db.close(); resolve(items.reverse()); return; }
         if (String(cursor.value.texte).toLocaleLowerCase("fr").includes(cible)) items.push(cursor.value);
         cursor.continue();
       };
@@ -84,7 +73,13 @@
   }
 
   async function compter() {
-    return transaction("readonly", store => store.count());
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readonly");
+      const request = tx.objectStore(STORE).count();
+      request.onsuccess = () => { db.close(); resolve(request.result); };
+      request.onerror = () => { db.close(); reject(request.error); };
+    });
   }
 
   async function importerAnciens(messages) {
@@ -94,22 +89,99 @@
       const tx = db.transaction(STORE, "readwrite");
       const store = tx.objectStore(STORE);
       messages.forEach(item => {
-        if (item && typeof item.texte === "string") {
-          store.add({
-            texte: item.texte,
-            utilisateur: Boolean(item.utilisateur),
-            createdAt: typeof item.createdAt === "string" ? item.createdAt : new Date().toISOString()
-          });
-        }
+        if (item && typeof item.texte === "string") store.add({
+          texte: item.texte, utilisateur: Boolean(item.utilisateur),
+          createdAt: item.createdAt || new Date().toISOString(), source: "ancienne-memoire"
+        });
       });
       tx.oncomplete = () => { db.close(); resolve(messages.length); };
       tx.onerror = () => { db.close(); reject(tx.error || new Error("Migration impossible")); };
     });
   }
 
-  async function effacer() {
-    return transaction("readwrite", store => store.clear());
+  function texteMessage(message) {
+    const parts = message?.content?.parts;
+    if (Array.isArray(parts)) return parts.map(part => typeof part === "string" ? part : (part?.text || "")).filter(Boolean).join("\n");
+    if (typeof message?.content?.text === "string") return message.content.text;
+    return "";
   }
 
-  window.JarvisMemory = { ajouter, lireRecents, rechercher, compter, importerAnciens, effacer };
+  async function importerExportChatGPT(donnees) {
+    const conversations = Array.isArray(donnees) ? donnees : donnees?.conversations;
+    if (!Array.isArray(conversations)) throw new Error("Format attendu : le fichier conversations.json de l’export ChatGPT.");
+    const db = await ouvrir();
+    let messagesAjoutes = 0;
+    let conversationsImportees = 0;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE, IMPORTS], "readwrite");
+      const store = tx.objectStore(STORE);
+      const imports = tx.objectStore(IMPORTS);
+      for (const conversation of conversations) {
+        const conversationId = String(conversation?.id || conversation?.conversation_id || "");
+        if (!conversationId || imports.get(conversationId)) continue;
+        const mapping = conversation?.mapping || {};
+        const items = Object.values(mapping).map(node => node?.message).filter(Boolean)
+          .filter(message => ["user", "assistant"].includes(message?.author?.role))
+          .map(message => ({
+            id: message.id || "",
+            text: texteMessage(message),
+            role: message.author.role,
+            time: Number(message.create_time || 0)
+          }))
+          .filter(item => item.text.trim())
+          .sort((a, b) => a.time - b.time);
+        for (const item of items) {
+          store.add({
+            texte: item.text,
+            utilisateur: item.role === "user",
+            createdAt: item.time ? new Date(item.time * 1000).toISOString() : new Date().toISOString(),
+            source: "export-chatgpt",
+            conversation: conversationId,
+            conversationTitle: String(conversation.title || "Conversation importée"),
+            externalMessageId: item.id
+          });
+          messagesAjoutes++;
+        }
+        imports.put({ id: conversationId, importedAt: new Date().toISOString(), count: items.length });
+        conversationsImportees++;
+      }
+      tx.oncomplete = () => { db.close(); resolve({ conversations: conversationsImportees, messages: messagesAjoutes }); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Import interrompu")); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error("Import annulé")); };
+    });
+  }
+
+  async function enregistrerMemoire(key, value) {
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MEMORIES, "readwrite");
+      tx.objectStore(MEMORIES).put({ key, value, updatedAt: new Date().toISOString() });
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  }
+
+  async function lireMemoires() {
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MEMORIES, "readonly");
+      const request = tx.objectStore(MEMORIES).getAll();
+      request.onsuccess = () => { db.close(); resolve(request.result || []); };
+      request.onerror = () => { db.close(); reject(request.error); };
+    });
+  }
+
+  async function effacer() {
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE, MEMORIES, IMPORTS], "readwrite");
+      tx.objectStore(STORE).clear();
+      tx.objectStore(MEMORIES).clear();
+      tx.objectStore(IMPORTS).clear();
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  }
+
+  window.JarvisMemory = { ajouter, lireRecents, rechercher, compter, importerAnciens, importerExportChatGPT, enregistrerMemoire, lireMemoires, effacer };
 })();
