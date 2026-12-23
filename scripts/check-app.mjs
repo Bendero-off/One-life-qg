@@ -74,3 +74,8 @@ assert.ok(js.includes("lireMemoires()"), "Jarvis doit pouvoir répondre à parti
 assert.ok(html.includes('id="titre-assistant">Parle à Jarvis</h1>'), "La conversation Jarvis doit être le premier bloc de l’espace assistant.");
 assert.ok(html.indexOf('class="chat-panel chat-panel-primary"') < html.indexOf('id="titre-pont-copilotes"'), "La conversation doit apparaître avant les réglages et le pont.");
 assert.ok(readFileSync("css/styles.css", "utf8").includes("--accent: #c62828"), "La palette rouge doit être active.");
+
+assert.ok(js.includes("async function retrouverContexteLocal"), "La conversation locale doit rechercher des souvenirs pertinents.");
+assert.ok(js.includes("Je t'écoute, capitaine."), "Le mode local doit répondre naturellement aux messages libres.");
+assert.ok(js.includes("Je ne te renvoie plus vers une liste de commandes."), "Le mode local doit éviter le blocage sur les commandes.");
+assert.ok(serviceWorker.includes("one-life-qg-static-v10"), "Le cache doit être renouvelé après les changements conversationnels.");
