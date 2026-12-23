@@ -407,7 +407,7 @@ async function chargerConversation() {
   }
 
   if (!historique.length) {
-    ajouterMessage("Salut, c’est Jarvis. Je peux gérer tes fichiers, retrouver tes notes et piloter ton QG. Écris « aide » pour découvrir mes commandes.");
+    ajouterMessage("Salut capitaine ! Pose-moi une question comme tu le ferais avec ton copilote. Si je ne sais pas, je te le dirai franchement.");
     return;
   }
 
