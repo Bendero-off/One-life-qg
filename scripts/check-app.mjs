@@ -70,3 +70,7 @@ assert.ok(memory.includes("creerDebrief") && memory.includes("importerDebrief"),
 assert.ok(js.includes("async function repondreConversationLocale"), "Le mode local doit reconnaître quelques questions conversationnelles.");
 assert.ok(js.includes("premieres questions"), "Jarvis doit pouvoir deviner les premières questions.");
 assert.ok(js.includes("lireMemoires()"), "Jarvis doit pouvoir répondre à partir de ses souvenirs structurés.");
+
+assert.ok(html.includes('id="titre-assistant">Parle à Jarvis</h1>'), "La conversation Jarvis doit être le premier bloc de l’espace assistant.");
+assert.ok(html.indexOf('class="chat-panel chat-panel-primary"') < html.indexOf('id="titre-pont-copilotes"'), "La conversation doit apparaître avant les réglages et le pont.");
+assert.ok(readFileSync("css/styles.css", "utf8").includes("--accent: #c62828"), "La palette rouge doit être active.");
