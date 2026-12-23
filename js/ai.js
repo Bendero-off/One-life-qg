@@ -19,7 +19,6 @@
     const secondOpinion = Boolean(document.querySelector("#ia-second-avis")?.checked);
     localStorage.setItem(KEY, JSON.stringify({ endpoint, active, memory, secondOpinion }));
     if (token) sessionStorage.setItem("jarvis-ai-token", token);
-    else sessionStorage.removeItem("jarvis-ai-token");
     return { endpoint, token, active, memory, secondOpinion };
   }
 
