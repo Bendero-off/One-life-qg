@@ -526,8 +526,18 @@ function traiterCommande(commande) {
         ajouterMessage("Historique effacé. Je repars de zéro.");
       }).catch(() => reponse("Je n’ai pas réussi à effacer la mémoire."));
     }
+  } else if (window.JarvisAI?.estConfigure()) {
+    reponse("Je réfléchis avec le modèle externe…");
+    window.JarvisAI.repondre(texte).then(resultat => {
+      reponse(resultat.answer);
+      if (resultat.second_opinion_used && resultat.review?.critique) {
+        reponse("SECOND AVIS INDÉPENDANT — " + resultat.review.model + "\\n" + resultat.review.critique);
+      }
+    }).catch(erreur => {
+      reponse("Je n’ai pas pu joindre le serveur IA : " + erreur.message);
+    });
   } else {
-    reponse("Je n’ai pas encore cette compétence. Écris « aide » pour voir mes commandes. Je fonctionne actuellement avec les données enregistrées sur cet appareil.");
+    reponse("Je n’ai pas encore cette compétence. Écris « aide » pour voir mes commandes. L’IA externe n’est pas configurée ou activée ; je reste en mode local.");
   }
 }
 
@@ -593,6 +603,21 @@ function initialiser() {
   chargerConversation();
   $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
   $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
+  $("#enregistrer-connexion-ia")?.addEventListener("click", () => {
+    const config = window.JarvisAI?.enregistrerConfig();
+    const token = sessionStorage.getItem("jarvis-ai-token");
+    const status = $("#etat-connexion-ia");
+    if (!config) return;
+    if (config.active && (!config.endpoint || !token)) {
+      status.textContent = "Configuration incomplète : ajoute l’adresse du serveur et le jeton privé, puis réenregistre.";
+      return;
+    }
+    status.textContent = config.active
+      ? "Configuration enregistrée. Les appels API peuvent être facturés séparément ; aucun appel n’est fait avant ton prochain message."
+      : "IA externe désactivée. Jarvis reste en mode local.";
+    afficherToast("Configuration IA enregistrée sur cet appareil.");
+  });
+  window.JarvisAI?.afficherConfig();
   $$("[data-commande]").forEach(bouton => {
     bouton.addEventListener("click", () => traiterCommande(bouton.dataset.commande));
   });
