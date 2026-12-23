@@ -423,10 +423,16 @@ async function importerArchiveChatGPT(event) {
   statut.textContent = "Lecture de l’archive en cours…";
   try {
     const donnees = JSON.parse(await fichier.text());
-    const resultat = await window.JarvisMemory.importerExportChatGPT(donnees);
-    statut.textContent = `${resultat.conversations} conversation(s) importée(s), ${resultat.messages} message(s) ajoutés. Les archives déjà importées sont ignorées.`;
-    afficherToast("Import ChatGPT terminé.");
-    await chargerConversation();
+    if (donnees?.format === "one-life-jarvis-memory") {
+      const nombre = await window.JarvisMemory.importerMemoires(donnees);
+      statut.textContent = `${nombre} souvenir(s) de départ importé(s) dans la mémoire privée de Jarvis.`;
+      afficherToast("Souvenirs Jarvis importés.");
+    } else {
+      const resultat = await window.JarvisMemory.importerExportChatGPT(donnees);
+      statut.textContent = `${resultat.conversations} conversation(s) importée(s), ${resultat.messages} message(s) ajoutés. Les archives déjà importées sont ignorées.`;
+      afficherToast("Import ChatGPT terminé.");
+      await chargerConversation();
+    }
   } catch (erreur) {
     statut.textContent = "Import impossible : sélectionne le fichier conversations.json original de ton export ChatGPT.";
     afficherToast("Archive ChatGPT non reconnue.");
