@@ -348,40 +348,106 @@ function enregistrerFichier(event) {
   afficherToast(id ? "Fichier modifié." : "Fichier créé.");
 }
 
+const CLE_CONVERSATION = "jarvis-conversation-v1";
+const MAX_MESSAGES = 40;
+
+function sauvegarderConversation() {
+  const messages = $$("#messages-assistant .chat-message").slice(-MAX_MESSAGES).map(element => ({
+    texte: element.textContent,
+    utilisateur: element.classList.contains("chat-message-user")
+  }));
+  try { localStorage.setItem(CLE_CONVERSATION, JSON.stringify(messages)); } catch (_) {}
+}
+
 function ajouterMessage(message, utilisateur = false) {
   const messages = $("#messages-assistant");
   const element = document.createElement("div");
-  element.className = `chat-message${utilisateur ? " chat-message-user" : ""}`;
+  element.className = \`chat-message\${utilisateur ? " chat-message-user" : ""}\`;
   element.textContent = message;
   messages.appendChild(element);
+  while (messages.children.length > MAX_MESSAGES) messages.firstElementChild.remove();
   messages.scrollTop = messages.scrollHeight;
+  sauvegarderConversation();
+}
+
+function chargerConversation() {
+  const messages = $("#messages-assistant");
+  let historique = [];
+  try {
+    const donnees = JSON.parse(localStorage.getItem(CLE_CONVERSATION) || "[]");
+    if (Array.isArray(donnees)) historique = donnees.filter(item => item && typeof item.texte === "string").slice(-MAX_MESSAGES);
+  } catch (_) {}
+  messages.replaceChildren();
+  if (!historique.length) {
+    ajouterMessage("Salut, c’est Jarvis. Je peux gérer tes fichiers, retrouver tes notes et piloter ton QG. Écris « aide » pour découvrir mes commandes.");
+    return;
+  }
+  historique.forEach(item => {
+    const element = document.createElement("div");
+    element.className = \`chat-message\${item.utilisateur ? " chat-message-user" : ""}\`;
+    element.textContent = item.texte;
+    messages.appendChild(element);
+  });
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function normaliserCommande(texte) {
+  return texte.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
 function traiterCommande(commande) {
   const texte = commande.trim();
-  const commandeNormalisee = texte.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
+  const normalisee = normaliserCommande(texte);
   if (!texte) return;
   ajouterMessage(texte, true);
+  const fichiers = lireFichiers();
+  const reponse = message => ajouterMessage(message);
 
-  if (commandeNormalisee.includes("nouveau fichier") || commandeNormalisee.includes("creer un fichier")) {
+  if (/^(aide|help|commandes|que sais tu faire)\b/.test(normalisee)) {
+    reponse("Voici mes commandes : « nouveau fichier » ; « note : titre | contenu » pour enregistrer directement ; « mes fichiers » ; « chercher mot-clé » ; « ouvrir nom » ; « paramètres » ; « tableau de bord » ; « accueil ».");
+  } else if (/^(note|memo)\s*[:：]/.test(normalisee)) {
+    const deuxPoints = texte.indexOf(":");
+    const separateur = texte.indexOf("|", deuxPoints + 1);
+    const titre = separateur >= 0 ? texte.slice(deuxPoints + 1, separateur).trim() : "";
+    const contenu = separateur >= 0 ? texte.slice(separateur + 1).trim() : "";
+    if (!titre || !contenu) reponse("Format attendu : note : Mon idée | Le contenu de ma note.");
+    else {
+      fichiers.unshift({ id: identifiant(), nom: titre.slice(0, 100), contenu, modifieLe: new Date().toISOString() });
+      try {
+        enregistrerFichiers(fichiers);
+        actualiserListeFichiers();
+        reponse(\`C’est enregistré : « \${titre} ». Tu peux la retrouver dans Fichiers.\`);
+      } catch (_) { reponse("Je n’ai pas pu enregistrer cette note : l’espace de stockage est peut-être plein."); }
+    }
+  } else if (/^(chercher|rechercher|trouve)\s+/.test(normalisee)) {
+    const terme = texte.replace(/^(chercher|rechercher|trouve)\s+/i, "").trim().toLowerCase();
+    const resultats = fichiers.filter(f => \`\${f.nom} \${f.contenu}\`.toLowerCase().includes(terme));
+    if (!resultats.length) reponse(\`Je n’ai trouvé aucun fichier contenant « \${terme} ».\`);
+    else reponse(\`J’ai trouvé \${resultats.length} résultat(s) : \${resultats.slice(0, 8).map(f => f.nom).join(" ; ")}.\`);
+  } else if (/^(ouvrir|modifier)\s+/.test(normalisee)) {
+    const terme = texte.replace(/^(ouvrir|modifier)\s+/i, "").trim().toLowerCase();
+    const fichier = fichiers.find(f => f.nom.toLowerCase().includes(terme));
+    if (!fichier) reponse(\`Je ne trouve pas de fichier dont le nom contient « \${terme} ».\`);
+    else { naviguer("fichiers"); ouvrirEditeur(fichier); reponse(\`J’ai ouvert « \${fichier.nom} » dans l’éditeur.\`); }
+  } else if (normalisee.includes("nouveau fichier") || normalisee.includes("creer un fichier")) {
+    naviguer("fichiers"); ouvrirEditeur(); reponse("Éditeur ouvert. Donne un titre et écris ton contenu.");
+  } else if (normalisee.includes("liste") || normalisee.includes("mes fichiers") || normalisee.includes("combien de fichiers")) {
     naviguer("fichiers");
-    ouvrirEditeur();
-    ajouterMessage("Je t’ai ouvert l’éditeur pour créer un nouveau fichier.");
-  } else if (commandeNormalisee.includes("liste") || commandeNormalisee.includes("mes fichiers")) {
-    naviguer("fichiers");
-    const nombre = lireFichiers().length;
-    ajouterMessage(nombre ? `Tu as ${nombre} fichier${nombre > 1 ? "s" : ""} enregistré${nombre > 1 ? "s" : ""}.` : "Tu n’as encore aucun fichier enregistré.");
-  } else if (commandeNormalisee.includes("parametre") || commandeNormalisee.includes("reglage") || commandeNormalisee.includes("réglage")) {
-    naviguer("parametres");
-    ajouterMessage("Les paramètres sont ouverts.");
-  } else if (commandeNormalisee.includes("tableau") || commandeNormalisee.includes("accueil")) {
-    naviguer(commandeNormalisee.includes("tableau") ? "tableau" : "accueil");
-    ajouterMessage("Je t’ai ouvert la section demandée.");
-  } else if (commandeNormalisee.includes("aide") || commandeNormalisee.includes("commande")) {
-    ajouterMessage("Je comprends : « nouveau fichier », « mes fichiers », « paramètres », « tableau de bord » ou « accueil ».");
+    reponse(fichiers.length ? \`Tu as \${fichiers.length} fichier(s) : \${fichiers.slice(0, 10).map(f => f.nom).join(" ; ")}.\` : "Tu n’as encore aucun fichier enregistré.");
+  } else if (normalisee.includes("parametre") || normalisee.includes("reglage")) {
+    naviguer("parametres"); reponse("Les paramètres sont ouverts.");
+  } else if (normalisee.includes("tableau")) {
+    naviguer("tableau"); reponse("Tableau de bord ouvert.");
+  } else if (normalisee.includes("accueil")) {
+    naviguer("accueil"); reponse("Retour à l’accueil.");
+  } else if (normalisee.includes("effacer la conversation") || normalisee.includes("oublier la conversation")) {
+    if (window.confirm("Effacer l’historique de cette conversation sur cet appareil ?")) {
+      localStorage.removeItem(CLE_CONVERSATION);
+      $("#messages-assistant").replaceChildren();
+      reponse("Historique effacé. Je repars de zéro.");
+    }
   } else {
-    ajouterMessage("Je n’ai pas compris cette commande. Écris « aide » pour voir les commandes disponibles.");
+    reponse("Je n’ai pas encore cette compétence. Écris « aide » pour voir mes commandes. Je fonctionne actuellement avec les données enregistrées sur cet appareil.");
   }
 }
 
@@ -444,6 +510,7 @@ function initialiser() {
   $("#ouvrir-import-fichiers")?.addEventListener("click", () => $("#import-fichiers")?.click());
   $("#import-fichiers")?.addEventListener("change", importerFichiers);
 
+  chargerConversation();
   $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
   $$("[data-commande]").forEach(bouton => {
     bouton.addEventListener("click", () => traiterCommande(bouton.dataset.commande));
