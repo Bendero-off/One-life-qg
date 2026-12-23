@@ -1,0 +1,25 @@
+name: Vérifications One Life QG
+
+on:
+  push:
+    branches:
+      - main
+      - feat/import-export-fichiers
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Vérifier l'application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Vérifier la syntaxe JavaScript
+        run: node --check js/app.js
+      - name: Vérifier les commandes et contrôles
+        run: node scripts/check-app.mjs
