@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "one-life-jarvis-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://bendero-off.github.io",
+    "JARVIS_MODEL": "gpt-6.3-astra",
+    "REVIEWER_MODEL": "gpt-6.3-astra"
+  }
+}
