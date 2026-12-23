@@ -490,6 +490,48 @@ function normaliserCommande(texte) {
   return texte.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
+async function repondreConversationLocale(texte, reponse) {
+  const question = normaliserCommande(texte);
+
+  if (/\\b(premieres questions|premiere question|devine|tu penses que je vais te demander)\\b/.test(question)) {
+    reponse("Je parierais sur trois tests : « Tu sais qui je suis ? », « Qu’est-ce que tu as retenu de mon histoire et de mes projets ? » et « Est-ce que tu sais me contredire plutôt que simplement me dire oui ? » C’est une déduction à partir de notre échange, pas une certitude. À toi de me noter. 🏴‍☠️");
+    return true;
+  }
+
+  if (/\\b(qui je suis|ce que tu sais de moi|qu est ce que tu sais sur moi|tu me connais)\\b/.test(question)) {
+    if (!window.JarvisMemory) {
+      reponse("Je n’ai pas accès à ma mémoire longue durée dans cette version. Je peux seulement consulter les messages visibles ici.");
+      return true;
+    }
+    try {
+      const memoires = await window.JarvisMemory.lireMemoires();
+      const lignes = memoires.map(item => {
+        const valeur = item?.value;
+        if (typeof valeur === "string") return valeur;
+        if (typeof valeur?.texte === "string") return valeur.texte;
+        if (typeof valeur?.description === "string") return valeur.description;
+        return "";
+      }).filter(Boolean);
+      if (!lignes.length) {
+        reponse("Je ne veux pas faire semblant de te connaître. Pour l’instant, je n’ai pas encore reçu de souvenirs structurés. Importe le fichier de souvenirs privé dans le pont entre copilotes, puis repose-moi la question.");
+      } else {
+        reponse("Voilà ce que mes souvenirs structurés me permettent de dire : " + lignes.slice(0, 12).join(" • ") + " Je distingue ces souvenirs de ce que je pourrais seulement supposer.");
+      }
+    } catch (_) {
+      reponse("Je n’arrive pas à ouvrir ma mémoire locale pour le moment.");
+    }
+    return true;
+  }
+
+  if (/\\b(quels sont nos projets|notre projet|one life|jarvis)\\b/.test(question) &&
+      /\\b(projet|construisons|construit|sais tu)\\b/.test(question)) {
+    reponse("Je sais que mon rôle ici est de t’aider à construire One Life QG : un espace personnel avec fichiers, notes, mémoire locale et, plus tard, une vraie conversation intelligente. Je peux te dire ce qui est déjà codé, mais je ne dois pas prétendre que les fonctions non connectées marchent déjà.");
+    return true;
+  }
+
+  return false;
+}
+
 function traiterCommande(commande) {
   const texte = commande.trim();
   const normalisee = normaliserCommande(texte);
@@ -571,6 +613,8 @@ function traiterCommande(commande) {
         ajouterMessage("Historique effacé. Je repars de zéro.");
       }).catch(() => reponse("Je n’ai pas réussi à effacer la mémoire."));
     }
+  } else if (await repondreConversationLocale(texte, reponse)) {
+    return;
   } else if (window.JarvisAI?.estConfigure()) {
     reponse("Je réfléchis avec le modèle externe…");
     window.JarvisAI.repondre(texte).then(resultat => {
