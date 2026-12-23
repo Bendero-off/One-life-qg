@@ -463,8 +463,8 @@ function traiterCommande(commande) {
     naviguer("tableau"); reponse("Tableau de bord ouvert.");
   } else if (normalisee.includes("accueil")) {
     naviguer("accueil"); reponse("Retour à l’accueil.");
-  } else if (/^(historique|memoire)\\s+(chercher|rechercher)\\s+/.test(normalisee)) {
-    const terme = texte.replace(/^(historique|mémoire)\\s+(chercher|rechercher)\\s+/i, "").trim();
+  } else if (/^(historique|memoire)\s+(chercher|rechercher)\s+/.test(normalisee)) {
+    const terme = texte.replace(/^(historique|mémoire)\s+(chercher|rechercher)\s+/i, "").trim();
     if (!terme) reponse("Indique un mot ou une expression à retrouver.");
     else if (!window.JarvisMemory) reponse("La mémoire longue durée n’est pas disponible dans cette version.");
     else {
@@ -474,7 +474,7 @@ function traiterCommande(commande) {
           : `Je n’ai retrouvé aucun passage contenant « ${terme} ».`);
       }).catch(() => reponse("Je n’ai pas réussi à consulter la mémoire."));
     }
-  } else if (/^(memoire|historique)\\s+(combien|statut|etat)\\b/.test(normalisee)) {
+  } else if (/^(memoire|historique)\s+(combien|statut|etat)\\b/.test(normalisee)) {
     if (!window.JarvisMemory) reponse("La mémoire longue durée n’est pas disponible.");
     else window.JarvisMemory.compter().then(nombre => reponse(`Ma mémoire contient actuellement ${nombre} message(s). Les anciens échanges restent stockés sur cet appareil.`))
       .catch(() => reponse("Je n’ai pas réussi à compter les souvenirs."));
