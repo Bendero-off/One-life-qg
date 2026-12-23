@@ -40,6 +40,10 @@ for (const fn of [
 
 assert.ok(html.includes('src="js/memory.js" defer'), "Le module de mémoire doit être chargé avant l’assistant.");
 assert.ok(memory.includes("indexedDB.open(DB_NAME, DB_VERSION)"), "La mémoire persistante doit utiliser IndexedDB.");
+assert.ok(memory.includes("importerExportChatGPT"), "L’import de conversations ChatGPT doit être disponible.");
+assert.ok(memory.includes("importerMemoires"), "L’import de souvenirs privés doit être disponible.");
+assert.ok(html.includes('id="import-chatgpt"'), "Le contrôle d’import de mémoire doit être présent.");
+assert.ok(js.includes("importerArchiveChatGPT"), "Le gestionnaire d’import doit être présent.");
 assert.ok(js.includes("MAX_MESSAGES_AFFICHES = 100"), "L’interface doit limiter uniquement le nombre de messages affichés.");
 assert.ok(js.includes("historique|memoire"), "Les commandes de recherche mémoire doivent être présentes.");
 assert.ok(serviceWorker.includes('"./js/memory.js"'), "Le module mémoire doit être mis en cache hors ligne.");
