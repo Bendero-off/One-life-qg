@@ -1,38 +1,40 @@
-# Déployer le serveur privé de Jarvis
+# Déployer le cerveau conversationnel gratuit de Jarvis
 
-Ce dossier contient le serveur Cloudflare Worker. Il n'est pas déployé automatiquement par GitHub Pages.
+Ce dossier contient le serveur privé qui relie Jarvis à **Cloudflare Workers AI**. Il n'utilise plus l'API OpenAI et ne demande aucune clé OpenAI.
 
-## Ce que fait le serveur
+## Ce que nous avons choisi
 
-- Protège l'accès avec un secret distinct de la clé OpenAI.
-- Appelle l'API OpenAI Responses depuis le serveur, jamais depuis le navigateur.
-- N'envoie que le message actuel et au maximum 8 extraits mémoire transmis par l'interface.
-- N'enregistre pas l'état des réponses côté API (`store: false`).
-- Lance un second avis uniquement si `request_second_opinion: true`.
-- N'exécute aucun outil, achat ou paiement.
+- Modèle principal : `@cf/zai-org/glm-4.7-flash`, multilingue, optimisé pour le dialogue, le suivi d'instructions et les échanges multi-tours.
+- Offre Cloudflare Workers AI Free : allocation de 10 000 Neurons par jour.
+- Quand le quota gratuit est épuisé, les requêtes gratuites échouent jusqu'à la remise à zéro quotidienne. Ne pas passer à Workers Paid.
+- Les appels de second avis consomment eux aussi le quota ; l'option reste désactivée par défaut.
+- Le serveur envoie au modèle le message, jusqu'à 14 tours récents et au maximum 8 extraits mémoire choisis par Jarvis si l'utilisateur a activé cette option.
+- Le modèle GLM-4.7-Flash est annoncé avec une politique Zero Data Retention par Cloudflare.
+- Un jeton privé protège l'accès au Worker. Aucune clé API OpenAI n'est nécessaire.
 
-Le second avis est un appel API distinct, pas cette conversation ChatGPT en direct. Les deux rôles utilisent le modèle configuré ; on pourra choisir deux modèles différents après le premier test.
+Sources officielles :
+- [Quota et tarification Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+- [Modèle GLM-4.7-Flash](https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/)
+- [Binding Workers AI](https://developers.cloudflare.com/workers-ai/get-started/workers-wrangler/)
 
-## Pré-requis et coûts
+## Déploiement dans Cloudflare
 
-Cloudflare Workers propose une offre gratuite avec des limites. L'utilisation de l'API OpenAI est facturée séparément de ChatGPT. N'ajoute aucun moyen de paiement et n'active aucun crédit payant sans avoir décidé d'un plafond. Sources : [limites Workers](https://developers.cloudflare.com/workers/platform/limits/) et [facturation API OpenAI](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform).
+1. Ouvre [Cloudflare Dashboard](https://dash.cloudflare.com/) et connecte-toi ou crée un compte gratuit.
+2. Va dans **Workers & Pages**, puis crée un Worker nommé `one-life-jarvis-api` ou connecte le dépôt GitHub `Bendero-off/One-life-qg` avec le dossier racine `cloudflare`.
+3. Le fichier `wrangler.jsonc` déclare déjà le binding AI nommé `AI`. Si tu crées le Worker depuis le tableau de bord sans importer cette configuration, ouvre **Settings → Bindings → Add → Workers AI**, nom du binding : `AI`, puis enregistre.
+4. Dans **Settings → Variables and Secrets**, ajoute un secret nommé `JARVIS_ACCESS_TOKEN`. Choisis un long mot de passe aléatoire et conserve-le dans un endroit privé.
+5. Déploie le Worker. Aucune variable `OPENAI_API_KEY`, aucun crédit API OpenAI et aucune carte bancaire pour l'API OpenAI ne sont nécessaires.
+6. L'adresse du Worker ressemble à `https://one-life-jarvis-api.<ton-compte>.workers.dev`. Ouvre cette adresse suivie de `/health`. Le résultat doit indiquer `"mode":"workers-ai-ready"`.
+7. Dans Jarvis, ouvre **Assistant → Cerveau conversationnel gratuit**. Colle l'adresse du Worker et le même `JARVIS_ACCESS_TOKEN`, active le cerveau conversationnel, puis enregistre.
 
-## Déploiement (à faire dans ton compte Cloudflare)
+## Protection contre les dépenses
 
-1. Crée/ouvre un compte sur [Cloudflare](https://dash.cloudflare.com/).
-2. Depuis un ordinateur ou un terminal, installe Wrangler et connecte-toi : `npm install -g wrangler`, puis `wrangler login`.
-3. Dans le dossier `cloudflare` du dépôt cloné, crée les secrets :
-   - `npx wrangler secret put OPENAI_API_KEY` puis colle ta clé OpenAI dans le terminal Cloudflare.
-   - `npx wrangler secret put JARVIS_ACCESS_TOKEN` puis colle un mot de passe long et aléatoire que tu conserves dans ton gestionnaire de mots de passe.
-4. Déploie avec `npx wrangler deploy`.
-5. Cloudflare affichera une URL `https://one-life-jarvis-api.<ton-compte>.workers.dev`. Ne partage pas les secrets dans ChatGPT, GitHub ou une capture d'écran.
+- Reste sur l'offre **Workers Free**.
+- N'active pas Workers Paid.
+- Le quota gratuit de Workers AI est de 10 000 Neurons par jour. Lorsqu'il est atteint, les appels gratuits sont refusés ; Jarvis ne doit pas basculer vers une facturation payante.
+- Ne crée pas de clé OpenAI et ne renseigne aucun moyen de paiement pour ce projet.
+- Le second avis est facultatif et augmente la consommation du quota.
 
-## À ne pas faire
+## Confidentialité
 
-- Ne jamais mettre `OPENAI_API_KEY` dans `index.html`, `js/*.js`, GitHub Pages ou un fichier commité.
-- Ne pas activer les appels API tant que l'URL et le jeton privé ne sont pas configurés dans les réglages de Jarvis.
-- Ne pas importer l'archive ChatGPT dans une page publique ni transmettre toute l'archive à chaque message.
-
-## Test de santé
-
-Ouvre `https://<ton-worker>.workers.dev/health`. La réponse attendue est `{"ok":true,"service":"one-life-jarvis-api","mode":"ready"}`. Ce test ne prouve pas encore que les secrets OpenAI sont valides ; il vérifie uniquement que le Worker répond.
+Le message et les 14 derniers tours de conversation sont transmis à Cloudflare Workers AI quand le cerveau conversationnel est activé. Les extraits de l'archive ChatGPT ne sont transmis que si l'utilisateur coche explicitement l'option correspondante. Ne jamais placer le fichier de souvenirs privé, l'archive ChatGPT ou le jeton secret dans le dépôt GitHub public.
