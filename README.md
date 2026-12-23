@@ -14,6 +14,8 @@
 - Assistant avec des commandes simples en français
 - Historique de conversation persistant dans IndexedDB, sans plafond fixe de 40 messages
 - Recherche dans l’historique complet enregistré et affichage des 100 messages les plus récents
+- Import local de l’archive ChatGPT (`conversations.json`) avec dédoublonnage par conversation
+- Import de souvenirs structurés privés depuis un pack JSON personnel
 - Interface responsive et navigation mobile
 - Mise en cache des ressources essentielles pour une utilisation hors ligne après le premier chargement
 
@@ -21,7 +23,7 @@
 
 Ouvre simplement `index.html` dans ton navigateur.
 
-Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. L’historique de Jarvis est conservé dans IndexedDB : il n’est plus limité à 40 messages. Les données restent propres à ce navigateur et ne sont pas synchronisées avec GitHub ni automatiquement transférées vers un autre appareil. La capacité dépend de l’espace de stockage accordé par le navigateur ; ce n’est donc pas une mémoire illimitée ni une sauvegarde cloud. Après un premier chargement réussi en HTTPS, un service worker met en cache l’interface et ses ressources essentielles pour permettre de rouvrir l’application hors connexion. Les changements publiés nécessitent une connexion pour être récupérés.
+Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. L’historique de Jarvis est conservé dans IndexedDB : il n’est plus limité à 40 messages. Tu peux importer l’archive `conversations.json` fournie par l’export ChatGPT, ou un pack JSON privé de souvenirs Jarvis. Les imports restent sur l’appareil et les conversations déjà importées sont ignorées. Les données restent propres à ce navigateur et ne sont pas synchronisées avec GitHub ni automatiquement transférées vers un autre appareil. La capacité dépend de l’espace de stockage accordé par le navigateur ; ce n’est donc pas une mémoire illimitée ni une sauvegarde cloud. Après un premier chargement réussi en HTTPS, un service worker met en cache l’interface et ses ressources essentielles pour permettre de rouvrir l’application hors connexion. Les changements publiés nécessitent une connexion pour être récupérés.
 
 ### Sauvegardes et récupération
 
