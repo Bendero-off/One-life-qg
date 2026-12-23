@@ -20,6 +20,7 @@ function lireSauvegardeAutomatique() {
   try {
     const sauvegarde = JSON.parse(localStorage.getItem(CLE_SAUVEGARDE_AUTO) || "null");
     if (!sauvegarde || !Array.isArray(sauvegarde.fichiers)) return null;
+    if (typeof sauvegarde.sauvegardeLe !== "string" || Number.isNaN(Date.parse(sauvegarde.sauvegardeLe))) return null;
     return sauvegarde;
   } catch (_) {
     return null;
@@ -85,7 +86,6 @@ function restaurerSauvegardeAutomatique() {
     }));
     localStorage.setItem(CLE_FICHIER, JSON.stringify(sauvegarde.fichiers));
     actualiserListeFichiers();
-  actualiserEtatSauvegarde();
     actualiserEtatSauvegarde();
     afficherToast("Sauvegarde restaurée.");
   } catch (_) {
@@ -456,6 +456,7 @@ function initialiser() {
   chargerParametres();
   document.body.classList.toggle("mode-compact", localStorage.getItem("one-life-qg-mode-compact") === "oui");
   actualiserListeFichiers();
+  actualiserEtatSauvegarde();
   ouvrirDepuisAdresse();
 }
 
