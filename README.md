@@ -39,7 +39,7 @@ Les fichiers créés dans l’application sont enregistrés localement dans le n
 
 ## Prochaine étape : Jarvis à double avis
 
-L'architecture cible et ses règles de sécurité sont documentées dans [`docs/architecture-double-avis.md`](docs/architecture-double-avis.md). Le protocole d'évaluation du réviseur et les scénarios de test sont dans [`docs/protocole-testeur-jarvis.md`](docs/protocole-testeur-jarvis.md).
+La constitution comportementale de Jarvis est documentée dans [`docs/constitution-jarvis.md`](docs/constitution-jarvis.md). L'architecture cible et ses règles de sécurité sont documentées dans [`docs/architecture-double-avis.md`](docs/architecture-double-avis.md). Le protocole d'évaluation du réviseur et les scénarios de test sont dans [`docs/protocole-testeur-jarvis.md`](docs/protocole-testeur-jarvis.md).
 
 **Important :** ces documents préparent la connexion, mais aucune IA externe ni double consultation n'est encore active. GitHub Pages ne peut pas protéger une clé API ; un serveur privé authentifié est nécessaire. Aucun secret ou souvenir personnel ne doit être commité dans ce dépôt public.
 
