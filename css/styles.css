@@ -217,3 +217,15 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   .daily-task-form { align-items: stretch; }
   .daily-task-form .button { padding-inline: 12px; }
 }
+
+
+/* Gestion visuelle de la mémoire locale */
+.memory-manager { margin-top: 16px; }
+.memory-list { display: grid; gap: 10px; margin-top: 12px; }
+.memory-card { display: grid; gap: 7px; padding: 13px; border: 1px solid var(--bordure); border-radius: 12px; background: var(--surface, #fff); }
+.memory-card-title { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.memory-card-meta { margin: 0; }
+.memory-card-key { color: var(--texte-secondaire); font-size: 10px; overflow-wrap: anywhere; }
+.memory-card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.button-danger { border-color: #efcaca; color: #a51d1d; background: #fff7f7; }
+.button-danger:hover { background: #feecec; }
