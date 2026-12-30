@@ -27,6 +27,8 @@ jobs:
         run: node --check js/ai.js
       - name: Vérifier la syntaxe du serveur IA
         run: node --check cloudflare/worker.js
+      - name: Vérifier la syntaxe du suivi des projets
+        run: node --check js/projects.js
       - name: Vérifier la syntaxe du tableau du jour
         run: node --check js/daily-command.js
       - name: Vérifier la syntaxe du service worker
