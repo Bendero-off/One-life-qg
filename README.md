@@ -33,6 +33,16 @@
 
 ## Utilisation
 
+### Commandes de pilotage des projets
+
+- `projet : Nom | Objectif | Prochaine étape | AAAA-MM-JJ` — créer un projet (l’objectif, l’étape et l’échéance sont facultatifs).
+- `mes projets` — consulter les projets actifs, en pause et terminés.
+- `projet étape : Nom exact | Nouvelle étape` — mettre à jour la prochaine action.
+
+Les projets peuvent aussi être modifiés, mis en pause, repris, terminés ou archivés depuis l’interface. Ils sont conservés localement et inclus dans la sauvegarde complète.
+
+## Utilisation
+
 Ouvre simplement `index.html` dans ton navigateur.
 
 Les fichiers créés dans l’application sont enregistrés localement dans le navigateur avec `localStorage`. L’historique de Jarvis est conservé dans IndexedDB : il n’est plus limité à 40 messages. Tu peux importer l’archive `conversations.json` fournie par l’export ChatGPT, ou un pack JSON privé de souvenirs Jarvis. Les imports restent sur l’appareil et les conversations déjà importées sont ignorées. Les données restent propres à ce navigateur et ne sont pas synchronisées avec GitHub ni automatiquement transférées vers un autre appareil. La capacité dépend de l’espace de stockage accordé par le navigateur ; ce n’est donc pas une mémoire illimitée ni une sauvegarde cloud. Après un premier chargement réussi en HTTPS, un service worker met en cache l’interface et ses ressources essentielles pour permettre de rouvrir l’application hors connexion. Les changements publiés nécessitent une connexion pour être récupérés.
