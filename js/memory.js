@@ -95,13 +95,13 @@
 
   function normaliserRecherche(texte) {
     return String(texte || "").toLocaleLowerCase("fr")
-      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, " ").trim();
   }
 
   async function rechercherPertinent(termes, limite = 8) {
     const requete = Array.isArray(termes) ? termes.join(" ") : String(termes || "");
-    const mots = [...new Set(normaliserRecherche(requete).split(/\\s+/).filter(mot => mot.length >= 3))];
+    const mots = [...new Set(normaliserRecherche(requete).split(/\s+/).filter(mot => mot.length >= 3))];
     if (!mots.length) return [];
     const phrase = normaliserRecherche(requete);
     const db = await ouvrir();
