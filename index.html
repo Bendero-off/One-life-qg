@@ -193,6 +193,7 @@
           <section class="panel memory-manager" aria-labelledby="titre-memoire-gestion">
             <div class="section-heading"><div><h2 id="titre-memoire-gestion">Mémoire de Jarvis</h2><p class="field-hint">Consulte et corrige les souvenirs enregistrés sur cet appareil. Rien n’est envoyé automatiquement.</p></div><button class="button button-secondary button-small" id="actualiser-memoires" type="button">Actualiser</button></div>
             <div class="form-actions"><button class="button button-secondary button-small" id="exporter-memoires" type="button">Exporter mes souvenirs</button><label class="button button-secondary button-small" for="importer-memoires">Importer des souvenirs</label><input id="importer-memoires" type="file" accept=".json,application/json" hidden></div>
+            <label class="field memory-search-label" for="recherche-memoires">Rechercher dans les souvenirs</label><input class="input memory-search" id="recherche-memoires" type="search" placeholder="Un mot, un projet, une préférence…">
             <p class="field-hint" id="etat-memoires" role="status">Chargement des souvenirs…</p>
             <div class="memory-list" id="liste-memoires" aria-live="polite"></div>
           </section>
