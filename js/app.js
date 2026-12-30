@@ -282,6 +282,7 @@ async function actualiserMemoires() {
         bouton.dataset.memoryKey = item.key;
         actions.append(bouton);
       };
+      ajouterAction("Modifier", "edit");
       if (item.status !== "active") ajouterAction("Confirmer", "confirm");
       if (item.status !== "archived") ajouterAction("Archiver", "archive");
       if (item.status !== "outdated") ajouterAction("Marquer périmé", "outdated");
@@ -742,6 +743,7 @@ async function traiterCommande(commande) {
   } else if (/^memoire\\s+supprimer\\s+/.test(normalisee)) {
     const cle = texte.replace(/^mémoire\\s+supprimer\\s+/i, "").trim();
     if (!cle) reponse("Indique la clé exacte à supprimer.");
+    else if (!window.confirm("Supprimer définitivement ce souvenir de la mémoire locale ?")) reponse("Suppression annulée.");
     else window.JarvisMemory.supprimerMemoire(cle).then(() => reponse("Souvenir supprimé de la mémoire locale."))
       .catch(() => reponse("Impossible de supprimer ce souvenir."));
   } else if (/^(historique|memoire)\\s+(chercher|rechercher)\\s+/.test(normalisee)) {
@@ -865,7 +867,17 @@ function initialiser() {
     };
     try {
       if (action === "delete") await window.JarvisMemory.supprimerMemoire(key);
-      else await window.JarvisMemory.mettreAJourMemoire(key, changements[action]);
+      else if (action === "edit") {
+        const souvenir = (await window.JarvisMemory.lireMemoires()).find(item => item.key === key);
+        const ancienTexte = souvenir?.value?.texte || souvenir?.value?.description || "";
+        const nouveauTexte = window.prompt("Corriger ce souvenir :", ancienTexte);
+        if (nouveauTexte === null) return;
+        if (!nouveauTexte.trim()) {
+          afficherToast("Un souvenir ne peut pas être vide.");
+          return;
+        }
+        await window.JarvisMemory.mettreAJourMemoire(key, { value: { ...(souvenir.value || {}), texte: nouveauTexte.trim() } });
+      } else await window.JarvisMemory.mettreAJourMemoire(key, changements[action]);
       await actualiserMemoires();
       afficherToast(action === "delete" ? "Souvenir supprimé." : "Souvenir mis à jour.");
     } catch (_) {
