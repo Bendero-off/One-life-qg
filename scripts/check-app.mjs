@@ -137,3 +137,7 @@ assert.ok(aiClient.includes("window.OneLifeProjects.lire()"), "Le client IA doit
 assert.ok(js.includes("projets: window.OneLifeProjects?.exporter() || []"), "La sauvegarde complète doit inclure les projets.");
 assert.ok(js.includes("window.OneLifeProjects.importer(donnees.projets)"), "La restauration doit pouvoir importer les projets.");
 assert.ok(serviceWorker.includes('"./js/projects.js"'), "Le module projets doit être mis en cache hors ligne.");
+
+assert.ok(js.includes("mes projets") && js.includes("projet étape"), "Jarvis doit pouvoir consulter les projets et actualiser leur prochaine étape.");
+assert.ok(js.includes("projet : Nom | Objectif | Prochaine étape"), "Jarvis doit documenter la commande de création de projet.");
+assert.ok(readFileSync("cloudflare/worker.js", "utf8").includes("65536"), "Le Worker doit limiter la taille des requêtes.");
