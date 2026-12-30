@@ -716,11 +716,15 @@ async function traiterCommande(commande) {
     naviguer("tableau"); reponse("Tableau de bord ouvert.");
   } else if (normalisee.includes("accueil")) {
     naviguer("accueil"); reponse("Retour à l’accueil.");
-  } else if (/^memoire\\s+noter\\s*[:：]/.test(normalisee)) {
-    const valeur = texte.replace(/^mémoire\\s+noter\\s*[:：]/i, "").trim();
-    if (!valeur) reponse("Écris ce que tu veux conserver après « mémoire noter : ».");
-    else window.JarvisMemory.enregistrerMemoire("note-" + Date.now(), { type: "observation", texte: valeur })
-      .then(() => reponse("Je conserve cette observation dans ma mémoire locale."))
+  } else if (/^memoire\\s+noter(?:\\s+(?:profil|preference|objectif|projet|decision|observation|a-verifier))?\\s*[:：]/.test(normalisee)) {
+    const correspondance = texte.match(/^mémoire\\s+noter(?:\\s+(profil|préférence|preference|objectif|projet|décision|decision|observation|a-vérifier|a-verifier))?\\s*[:：]\\s*([\\s\\S]*)$/i);
+    const valeur = correspondance?.[2]?.trim() || "";
+    const typeSaisi = (correspondance?.[1] || "observation").toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    const category = typeSaisi === "preference" ? "preference" : typeSaisi === "decision" ? "decision" : typeSaisi === "a-verifier" ? "observation" : typeSaisi;
+    const status = typeSaisi === "a-verifier" ? "to_verify" : "active";
+    if (!valeur) reponse("Écris le souvenir après les deux-points, par exemple « mémoire noter projet : … ».");
+    else window.JarvisMemory.enregistrerMemoire("note-" + Date.now(), { type: category, texte: valeur }, { category, status })
+      .then(() => reponse(status === "to_verify" ? "Je conserve cette information comme un point à vérifier." : "Je conserve ce souvenir dans la catégorie « " + category + " »."))
       .catch(() => reponse("Je n’ai pas réussi à enregistrer cette mémoire."));
   } else if (/^memoire\\s+profil\\b/.test(normalisee)) {
     window.JarvisMemory.lireMemoires().then(memoires => {
