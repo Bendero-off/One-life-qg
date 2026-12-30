@@ -283,6 +283,7 @@ async function actualiserMemoires() {
         actions.append(bouton);
       };
       ajouterAction("Modifier", "edit");
+      if (item.status === "active") ajouterAction("À vérifier", "verify");
       if (item.status !== "active") ajouterAction("Confirmer", "confirm");
       if (item.status !== "archived") ajouterAction("Archiver", "archive");
       if (item.status !== "outdated") ajouterAction("Marquer périmé", "outdated");
@@ -861,6 +862,7 @@ function initialiser() {
     if (action === "delete" && !window.confirm("Supprimer définitivement ce souvenir de cet appareil ?")) return;
     const changements = {
       confirm: { status: "active", confirmed: true },
+      verify: { status: "to_verify" },
       archive: { status: "archived" },
       outdated: { status: "outdated" },
       reactivate: { status: "active" }
