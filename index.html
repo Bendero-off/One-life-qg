@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/memory.js" defer></script>
   <script src="js/ai.js" defer></script>
+  <script src="js/daily-command.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -56,6 +57,27 @@
               <a class="button" href="#fichiers" data-section="fichiers">Explorer mes fichiers <span aria-hidden="true">→</span></a>
             </div>
           </div>
+          <section class="panel daily-command" id="daily-command" aria-labelledby="titre-daily-command">
+            <div class="daily-command-head">
+              <div><p class="eyebrow">Cap sur aujourd’hui</p><h2 id="titre-daily-command">Le quartier général du jour</h2><p id="daily-date" class="field-hint"></p></div>
+              <span class="daily-compass" aria-hidden="true">✦</span>
+            </div>
+            <div class="daily-mission-wrap">
+              <label for="daily-mission">Ma mission principale</label>
+              <input class="input" id="daily-mission" maxlength="140" placeholder="La chose la plus importante à faire aujourd’hui…">
+            </div>
+            <div class="daily-priorities">
+              <div class="daily-priority-heading"><div><h3>Mes trois priorités</h3><p class="field-hint" id="daily-task-count">Aucune priorité ajoutée</p></div><div class="daily-progress-track" aria-hidden="true"><span id="daily-progress"></span></div></div>
+              <ul class="daily-task-list" id="daily-task-list" aria-live="polite"></ul>
+              <form class="daily-task-form" id="daily-task-form">
+                <input class="input" id="daily-task-input" maxlength="100" placeholder="Ajouter une priorité…" aria-label="Nouvelle priorité">
+                <button class="button" type="submit">Ajouter</button>
+              </form>
+              <p class="field-hint" id="daily-task-hint">Trois priorités maximum. On garde le cap sans se disperser.</p>
+            </div>
+            <div class="daily-notes-wrap"><label for="daily-notes">À garder en tête</label><textarea class="textarea daily-notes" id="daily-notes" rows="2" placeholder="Une idée, un rendez-vous, un détail à ne pas oublier…"></textarea></div>
+            <p class="daily-storage-note">Enregistré automatiquement sur cet appareil. Le tableau du jour repart à zéro chaque nouveau jour ; tes autres fichiers ne sont pas touchés.</p>
+          </section>
           <div class="stats-grid" aria-label="Résumé de ton espace">
             <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">▤</span><span class="stat-card-label">Fichiers personnels</span><strong class="stat-card-value" id="nombre-fichiers">0</strong></article>
             <article class="stat-card"><span class="stat-card-icon" aria-hidden="true">✦</span><span class="stat-card-label">Assistant</span><strong class="stat-card-value">Prêt</strong></article>
