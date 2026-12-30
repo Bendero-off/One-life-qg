@@ -240,3 +240,22 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 
 .memory-search-label { display: block; margin: 14px 0 6px; font-size: 12px; font-weight: 700; }
 .memory-search { max-width: 100%; }
+
+
+/* Suivi des projets */
+.project-manager { margin-top: 1.25rem; }
+.project-form { display: grid; gap: .85rem; margin: 1rem 0 1.25rem; }
+.project-form .field { margin: 0; }
+.project-list { display: grid; gap: .85rem; }
+.project-card { border: 1px solid var(--border, #dedede); border-radius: 14px; padding: 1rem; background: var(--panel, #fff); }
+.project-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.project-card h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.project-card p { margin: .55rem 0; overflow-wrap: anywhere; }
+.project-status { flex: 0 0 auto; border-radius: 999px; padding: .2rem .55rem; background: var(--surface-muted, #f1f1f1); font-size: .75rem; }
+.project-next-step { font-weight: 600; }
+.project-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
+.project-actions .button { min-height: 34px; }
+@media (max-width: 560px) {
+  .project-card-heading { flex-direction: column; gap: .4rem; }
+  .project-actions .button { flex: 1 1 auto; }
+}
