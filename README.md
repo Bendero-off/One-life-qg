@@ -5,12 +5,13 @@
 ## Fonctionnalités
 
 - Page d’accueil et tableau de bord
+- Pilotage de projets : objectif, prochaine étape, échéance, statut, historique, pause/reprise et archivage
 - Quartier général du jour : mission principale, trois priorités cochables et notes quotidiennes sauvegardées localement
 - Carnet des 90 dernières journées actives : les missions, priorités terminées et notes ne disparaissent plus au changement de date
 - Export complet et restauration du carnet quotidien avec les fichiers personnels
 - Gestion locale des fichiers : créer, modifier et supprimer
 - Import de sauvegardes JSON et de notes TXT/Markdown
-- Export de tous les fichiers dans une sauvegarde JSON
+- Export de tous les fichiers, du journal quotidien et des projets dans une sauvegarde JSON
 - Copie automatique de l’état précédent avant chaque enregistrement
 - Restauration de la dernière sauvegarde automatique, après confirmation
 - Paramètres et préférences
