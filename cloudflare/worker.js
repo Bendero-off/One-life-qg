@@ -71,8 +71,15 @@ export default {
     const suppliedToken = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
     if (!suppliedToken || suppliedToken !== env.JARVIS_ACCESS_TOKEN) return json({ error: "Accès refusé." }, 401, allowedOrigin);
 
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 65536) {
+      return json({ error: "Requête trop volumineuse (limite 64 Ko)." }, 413, allowedOrigin);
+    }
     let body;
-    try { body = await request.json(); } catch { return json({ error: "Corps JSON invalide." }, 400, allowedOrigin); }
+    try { body = JSON.parse(rawBody); } catch { return json({ error: "Corps JSON invalide." }, 400, allowedOrigin); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "Format de requête invalide." }, 400, allowedOrigin);
+    }
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 6000) return json({ error: "Le message doit contenir entre 1 et 6 000 caractères." }, 400, allowedOrigin);
 
