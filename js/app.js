@@ -725,7 +725,7 @@ async function traiterCommande(commande) {
       reponse("Prochaine étape actualisée pour « " + projet.title + " ».");
     }
   } else if (/^(aide|help|commandes|que sais tu faire)\b/.test(normalisee)) {
-    reponse("Bien sûr. Tu peux me parler normalement. Je peux créer des notes, retrouver tes fichiers et tes anciens messages, lire les souvenirs importés et naviguer dans ton QG. Pour créer une note directement : « note : titre | contenu ». Pour le reste, formule simplement ta demande ; si je ne peux pas encore le faire en mode local, je te le dirai clairement.");
+    reponse("Bien sûr. Tu peux me parler normalement. Je peux créer des notes, retrouver tes fichiers et tes anciens messages, lire les souvenirs importés et naviguer dans ton QG. Pour créer une note : « note : titre | contenu ». Pour un projet : « projet : Nom | Objectif | Prochaine étape | AAAA-MM-JJ ». Pour voir tes projets : « mes projets ». Pour modifier une étape : « projet étape : Nom exact | Nouvelle étape ». Pour le reste, formule simplement ta demande ; si je ne peux pas encore le faire en mode local, je te le dirai clairement.");
   } else if (/^(note|memo)\s*[:：]/.test(normalisee)) {
     const deuxPoints = texte.indexOf(":");
     const separateur = texte.indexOf("|", deuxPoints + 1);
