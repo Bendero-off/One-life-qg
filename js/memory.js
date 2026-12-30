@@ -232,7 +232,17 @@
       let count = 0;
       for (const item of donnees.memories) {
         if (!item || typeof item.key !== "string" || !item.key.trim() || !item.value) continue;
-        store.put({ key: item.key, value: item.value, updatedAt: new Date().toISOString(), source: "memory-pack" });
+        store.put({
+          ...item,
+          key: item.key,
+          value: item.value,
+          category: CATEGORIES_MEMOIRE.includes(item.category) ? item.category : "observation",
+          status: STATUTS_MEMOIRE.includes(item.status) ? item.status : "active",
+          confidence: Number.isFinite(item.confidence) ? Math.max(0, Math.min(1, item.confidence)) : 0.7,
+          createdAt: item.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          source: "memory-pack"
+        });
         count++;
       }
       tx.oncomplete = () => { db.close(); resolve(count); };
@@ -373,7 +383,15 @@
         const memoryStore = tx.objectStore(MEMORIES);
         for (const item of donnees.memories) {
           if (!item || typeof item.key !== "string" || !item.value) continue;
-          memoryStore.put({ ...item, updatedAt: new Date().toISOString(), source: "jarvis-bridge" });
+          memoryStore.put({
+            ...item,
+            category: CATEGORIES_MEMOIRE.includes(item.category) ? item.category : "observation",
+            status: STATUTS_MEMOIRE.includes(item.status) ? item.status : "active",
+            confidence: Number.isFinite(item.confidence) ? Math.max(0, Math.min(1, item.confidence)) : 0.7,
+            createdAt: item.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            source: "jarvis-bridge"
+          });
           addedMemories++;
         }
         imports.put({ id: importId, importedAt: new Date().toISOString(), count: addedMessages });
