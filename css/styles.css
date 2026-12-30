@@ -183,3 +183,37 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   .assistant-tools-layout { grid-template-columns: 1fr; }
   .chat-panel-primary { min-height: 460px; }
 }
+
+/* Quartier général du jour */
+.daily-command { margin: 22px 0 8px; padding: 22px; border-color: #efcaca; background: linear-gradient(145deg, #fff 0%, #fffafa 100%); }
+.daily-command-head, .daily-priority-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.daily-command-head h2 { margin: 0; font-size: 19px; letter-spacing: -.03em; }
+.daily-command-head .eyebrow { margin-bottom: 5px; }
+.daily-command-head .field-hint { margin: 5px 0 0; text-transform: capitalize; }
+.daily-compass { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 14px; background: var(--accent-clair); color: var(--accent); font-size: 22px; }
+.daily-mission-wrap, .daily-priorities, .daily-notes-wrap { margin-top: 20px; }
+.daily-mission-wrap > label, .daily-notes-wrap > label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.daily-priority-heading h3 { margin: 0; font-size: 14px; }
+.daily-priority-heading .field-hint { margin: 4px 0 0; }
+.daily-progress-track { width: 92px; height: 7px; overflow: hidden; border-radius: 99px; background: #f0e5e5; }
+.daily-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--vert); transition: width .2s ease; }
+.daily-task-list { display: grid; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.daily-task:empty { display: none; }
+.daily-task { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 11px; background: #fff; }
+.daily-task-label { display: flex; min-width: 0; align-items: center; gap: 10px; font-size: 13px; line-height: 1.4; }
+.daily-task-label input { width: 17px; height: 17px; flex: 0 0 auto; accent-color: var(--vert); }
+.daily-task.is-done .daily-task-label span { color: var(--texte-secondaire); text-decoration: line-through; }
+.daily-task-remove { width: 30px; height: 30px; flex: 0 0 auto; border: 0; border-radius: 8px; background: transparent; color: var(--texte-secondaire); font-size: 20px; cursor: pointer; }
+.daily-task-remove:hover { background: var(--accent-clair); color: var(--accent-sombre); }
+.daily-task-form { display: flex; gap: 8px; }
+.daily-task-form .input { min-width: 0; }
+.daily-task-form .button { flex: 0 0 auto; }
+.daily-task-form + .field-hint { margin: 7px 0 0; }
+.daily-notes { min-height: 76px; resize: vertical; }
+.daily-storage-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--bordure); color: var(--texte-secondaire); font-size: 11px; line-height: 1.5; }
+@media (max-width: 620px) {
+  .daily-command { margin-top: 16px; padding: 16px; }
+  .daily-command-head h2 { font-size: 17px; }
+  .daily-task-form { align-items: stretch; }
+  .daily-task-form .button { padding-inline: 12px; }
+}
