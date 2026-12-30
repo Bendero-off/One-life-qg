@@ -78,7 +78,7 @@ assert.ok(readFileSync("css/styles.css", "utf8").includes("--accent: #c62828"), 
 assert.ok(js.includes("async function retrouverContexteLocal"), "La conversation locale doit rechercher des souvenirs pertinents.");
 assert.ok(js.includes("Je t'écoute, capitaine."), "Le mode local doit répondre naturellement aux messages libres.");
 assert.ok(js.includes("Je ne te renvoie plus vers une liste de commandes."), "Le mode local doit éviter le blocage sur les commandes.");
-assert.ok(serviceWorker.includes("one-life-qg-static-v15"), "Le cache doit être renouvelé après les changements conversationnels.");
+assert.ok(serviceWorker.includes("one-life-qg-static-v16"), "Le cache doit être renouvelé après les changements conversationnels.");
 
 const aiClient = readFileSync("js/ai.js", "utf8");
 const worker = readFileSync("cloudflare/worker.js", "utf8");
@@ -103,3 +103,8 @@ assert.ok(readFileSync("js/daily-command.js", "utf8").includes("current.tasks.le
 assert.ok(memory.includes("rechercherPertinent"), "La mémoire doit classer les souvenirs pertinents dans toute l’archive.");
 assert.ok(js.includes("window.JarvisMemory.rechercherPertinent"), "La conversation locale doit utiliser la recherche pertinente.");
 assert.ok(aiClient.includes("window.JarvisMemory.rechercherPertinent"), "Le cerveau IA doit utiliser la recherche pertinente.");
+
+assert.ok(memory.includes("mettreAJourMemoire") && memory.includes("supprimerMemoire"), "Les souvenirs doivent pouvoir être révisés et supprimés.");
+assert.ok(memory.includes("CATEGORIES_MEMOIRE") && memory.includes("STATUTS_MEMOIRE"), "Les souvenirs doivent avoir des catégories et statuts explicites.");
+assert.ok(aiClient.includes('item.status === "archived" || item.status === "outdated"'), "Les souvenirs archivés ou périmés ne doivent pas alimenter le contexte IA.");
+assert.ok(js.includes("memoire\\\\s+archiver") && js.includes("memoire\\\\s+supprimer"), "Les commandes d’archivage et de suppression doivent être disponibles.");
