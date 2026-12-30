@@ -204,6 +204,43 @@ async function importerFichiers(event) {
     : "Aucun fichier valide à importer.");
 }
 
+async function exporterPackMemoires() {
+  try {
+    const memoires = await window.JarvisMemory.lireMemoires();
+    const pack = { format: "one-life-jarvis-memory", version: 1, exportedAt: new Date().toISOString(), memories: memoires };
+    const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const lien = document.createElement("a");
+    lien.href = url;
+    lien.download = "jarvis-souvenirs-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.append(lien);
+    lien.click();
+    lien.remove();
+    URL.revokeObjectURL(url);
+    afficherToast("Pack de souvenirs exporté. Garde-le privé.");
+  } catch (_) {
+    afficherToast("Export des souvenirs impossible.");
+  }
+}
+
+async function importerPackMemoires(event) {
+  const champ = event.currentTarget;
+  const fichier = champ.files?.[0];
+  if (!fichier) return;
+  try {
+    if (fichier.size > 5 * 1024 * 1024) throw new Error("Fichier trop volumineux.");
+    const donnees = JSON.parse(await fichier.text());
+    if (!window.confirm("Importer ces souvenirs dans Jarvis ? Les clés identiques seront remplacées.")) return;
+    const nombre = await window.JarvisMemory.importerMemoires(donnees);
+    await actualiserMemoires();
+    afficherToast(nombre + " souvenir(s) importé(s).");
+  } catch (erreur) {
+    afficherToast(erreur.message === "Fichier trop volumineux." ? erreur.message : "Import impossible : fichier invalide ou non reconnu.");
+  } finally {
+    champ.value = "";
+  }
+}
+
 function libelleStatutMemoire(status) {
   return ({ active: "Actif", to_verify: "À vérifier", outdated: "Périmé", archived: "Archivé" })[status] || "Actif";
 }
@@ -813,6 +850,8 @@ function initialiser() {
   $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
   actualiserMemoires();
   $("#actualiser-memoires")?.addEventListener("click", actualiserMemoires);
+  $("#exporter-memoires")?.addEventListener("click", exporterPackMemoires);
+  $("#importer-memoires")?.addEventListener("change", importerPackMemoires);
   $("#liste-memoires")?.addEventListener("click", async event => {
     const bouton = event.target.closest("[data-memory-action]");
     if (!bouton) return;
