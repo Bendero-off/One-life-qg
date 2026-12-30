@@ -240,13 +240,59 @@
     });
   }
 
-  async function enregistrerMemoire(key, value) {
+  const CATEGORIES_MEMOIRE = ["profil", "preference", "objectif", "projet", "decision", "observation"];
+  const STATUTS_MEMOIRE = ["active", "to_verify", "outdated", "archived"];
+
+  async function enregistrerMemoire(key, value, metadata = {}) {
+    if (typeof key !== "string" || !key.trim()) throw new Error("Clé de mémoire invalide.");
     const db = await ouvrir();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(MEMORIES, "readwrite");
-      tx.objectStore(MEMORIES).put({ key, value, updatedAt: new Date().toISOString() });
+      const store = tx.objectStore(MEMORIES);
+      const request = store.get(key);
+      request.onsuccess = () => {
+        const precedent = request.result || {};
+        const now = new Date().toISOString();
+        const category = CATEGORIES_MEMOIRE.includes(metadata.category) ? metadata.category : (precedent.category || "observation");
+        const status = STATUTS_MEMOIRE.includes(metadata.status) ? metadata.status : (precedent.status || "active");
+        store.put({ ...precedent, ...metadata, key, value, category, status,
+          confidence: Number.isFinite(metadata.confidence) ? Math.max(0, Math.min(1, metadata.confidence)) : (precedent.confidence ?? 0.7),
+          createdAt: precedent.createdAt || now, updatedAt: now,
+          confirmedAt: status === "active" && metadata.confirmed === true ? now : (precedent.confirmedAt || null),
+          source: metadata.source || precedent.source || "jarvis-local" });
+      };
       tx.oncomplete = () => { db.close(); resolve(true); };
-      tx.onerror = () => { db.close(); reject(tx.error); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Enregistrement mémoire impossible")); };
+    });
+  }
+
+  async function mettreAJourMemoire(key, changes = {}) {
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MEMORIES, "readwrite");
+      const store = tx.objectStore(MEMORIES);
+      const request = store.get(key);
+      request.onsuccess = () => {
+        if (!request.result) return;
+        const item = request.result;
+        const status = STATUTS_MEMOIRE.includes(changes.status) ? changes.status : item.status || "active";
+        store.put({ ...item, ...changes, key, status,
+          confidence: Number.isFinite(changes.confidence) ? Math.max(0, Math.min(1, changes.confidence)) : item.confidence,
+          updatedAt: new Date().toISOString(),
+          confirmedAt: changes.confirmed === true ? new Date().toISOString() : item.confirmedAt || null });
+      };
+      tx.oncomplete = () => { db.close(); resolve(Boolean(request.result)); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Mise à jour mémoire impossible")); };
+    });
+  }
+
+  async function supprimerMemoire(key) {
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MEMORIES, "readwrite");
+      tx.objectStore(MEMORIES).delete(key);
+      tx.oncomplete = () => { db.close(); resolve(true); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Suppression mémoire impossible")); };
     });
   }
 
@@ -350,5 +396,5 @@
     });
   }
 
-  window.JarvisMemory = { ajouter, lireRecents, lireConversationCourante, rechercher, rechercherPertinent, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, creerDebrief, importerDebrief, effacer };
+  window.JarvisMemory = { ajouter, lireRecents, lireConversationCourante, rechercher, rechercherPertinent, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, mettreAJourMemoire, supprimerMemoire, lireMemoires, creerDebrief, importerDebrief, effacer };
 })();
