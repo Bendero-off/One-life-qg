@@ -78,7 +78,7 @@ assert.ok(readFileSync("css/styles.css", "utf8").includes("--accent: #c62828"), 
 assert.ok(js.includes("async function retrouverContexteLocal"), "La conversation locale doit rechercher des souvenirs pertinents.");
 assert.ok(js.includes("Je t'écoute, capitaine."), "Le mode local doit répondre naturellement aux messages libres.");
 assert.ok(js.includes("Je ne te renvoie plus vers une liste de commandes."), "Le mode local doit éviter le blocage sur les commandes.");
-assert.ok(serviceWorker.includes("one-life-qg-static-v13"), "Le cache doit être renouvelé après les changements conversationnels.");
+assert.ok(serviceWorker.includes("one-life-qg-static-v14"), "Le cache doit être renouvelé après les changements conversationnels.");
 
 const aiClient = readFileSync("js/ai.js", "utf8");
 const worker = readFileSync("cloudflare/worker.js", "utf8");
@@ -92,3 +92,10 @@ assert.ok(!worker.includes("OPENAI_API_KEY"), "Aucune clé API OpenAI ne doit ê
 
 assert.ok(memory.includes("lireConversationCourante"), "La mémoire doit isoler la conversation Jarvis des archives importées.");
 assert.ok(aiClient.includes("lireConversationCourante(14)"), "Le modèle doit recevoir le fil de la conversation active, pas les messages d'anciennes conversations.");
+
+assert.ok(html.includes('src="js/daily-command.js" defer'), "Le module du quartier général du jour doit être chargé.");
+assert.ok(html.includes('id="daily-mission"'), "La mission principale du jour doit être disponible.");
+assert.ok(html.includes('id="daily-task-form"'), "Le formulaire des trois priorités doit être présent.");
+assert.ok(html.includes('id="daily-notes"'), "La zone de notes du jour doit être présente.");
+assert.ok(serviceWorker.includes('"./js/daily-command.js"'), "Le module du jour doit être mis en cache hors ligne.");
+assert.ok(readFileSync("js/daily-command.js", "utf8").includes("current.tasks.length >= 3"), "Le tableau doit limiter les priorités à trois.");
