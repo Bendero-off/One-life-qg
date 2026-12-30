@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const html = readFileSync("index.html", "utf8");
 const js = readFileSync("js/app.js", "utf8");
 const memory = readFileSync("js/memory.js", "utf8");
+const daily = readFileSync("js/daily-command.js", "utf8");
 const serviceWorker = readFileSync("sw.js", "utf8");
 
 const requiredControls = [
@@ -115,3 +116,9 @@ assert.ok(memory.includes("mettreAJourMemoire") && memory.includes("supprimerMem
 assert.ok(memory.includes("CATEGORIES_MEMOIRE") && memory.includes("STATUTS_MEMOIRE"), "Les souvenirs doivent avoir des catégories et statuts explicites.");
 assert.ok(aiClient.includes('item.status === "archived" || item.status === "outdated"'), "Les souvenirs archivés ou périmés ne doivent pas alimenter le contexte IA.");
 assert.ok(js.includes("archiver") && js.includes("supprimer"), "Les commandes d’archivage et de suppression doivent être disponibles.");
+
+assert.ok(daily.includes("MAX_HISTORY = 90") && daily.includes("function renderHistory"), "Le journal doit conserver et afficher les journées précédentes.");
+assert.ok(daily.includes("window.OneLifeDaily = { exporter, importer, lire }"), "Le journal quotidien doit exposer son export et son import.");
+assert.ok(html.includes('id="daily-history"'), "L’historique des journées doit être visible.");
+assert.ok(js.includes("journalQuotidien: window.OneLifeDaily?.exporter() || null"), "La sauvegarde complète doit inclure le journal quotidien.");
+assert.ok(js.includes("window.OneLifeDaily.importer(donnees.journalQuotidien)"), "La restauration doit pouvoir récupérer le journal quotidien.");
