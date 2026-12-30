@@ -2,18 +2,34 @@
 
 (() => {
   const KEY = "one-life-qg-daily-command-v1";
+  const MAX_HISTORY = 90;
   const $ = (selector, root = document) => root.querySelector(selector);
   const today = () => {
     const d = new Date();
     return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
   };
+  const emptyDay = date => ({ date, mission: "", tasks: [], notes: "" });
+
+  function normaliseDay(value, fallbackDate = today()) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return emptyDay(fallbackDate);
+    return {
+      date: typeof value.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? value.date : fallbackDate,
+      mission: typeof value.mission === "string" ? value.mission.slice(0, 140) : "",
+      tasks: (Array.isArray(value.tasks) ? value.tasks : []).filter(task => task && typeof task.text === "string")
+        .slice(0, 3).map(task => ({ id: String(task.id || Math.random().toString(36).slice(2)), text: task.text.slice(0, 100), done: Boolean(task.done) })),
+      notes: typeof value.notes === "string" ? value.notes.slice(0, 12000) : ""
+    };
+  }
 
   function read() {
     try {
       const value = JSON.parse(localStorage.getItem(KEY) || "null");
-      return value && typeof value === "object" ? value : { date: today(), mission: "", tasks: [], notes: "" };
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ...emptyDay(today()), history: [] };
+      return { ...normaliseDay(value), history: (Array.isArray(value.history) ? value.history : [])
+        .map(item => normaliseDay(item, "")).filter(item => item.date && item.date !== value.date)
+        .sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_HISTORY) };
     } catch (_) {
-      return { date: today(), mission: "", tasks: [], notes: "" };
+      return { ...emptyDay(today()), history: [] };
     }
   }
 
@@ -23,6 +39,41 @@
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  function renderHistory(data) {
+    const host = $("#daily-history");
+    if (!host) return;
+    host.replaceChildren();
+    const history = (data.history || []).slice(0, 7);
+    if (!history.length) {
+      const empty = document.createElement("p");
+      empty.className = "field-hint";
+      empty.textContent = "Tes journées précédentes apparaîtront ici au fil du temps.";
+      host.append(empty);
+      return;
+    }
+    for (const day of history) {
+      const card = document.createElement("article");
+      card.className = "daily-history-card";
+      const heading = document.createElement("strong");
+      heading.textContent = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+        .format(new Date(day.date + "T12:00:00"));
+      const mission = document.createElement("p");
+      mission.textContent = day.mission ? "Mission : " + day.mission : "Aucune mission principale notée.";
+      const progress = document.createElement("p");
+      const total = day.tasks.length;
+      const done = day.tasks.filter(task => task.done).length;
+      progress.textContent = total ? done + " / " + total + " priorité(s) terminée(s)" : "Aucune priorité notée.";
+      card.append(heading, mission, progress);
+      if (day.notes.trim()) {
+        const notes = document.createElement("p");
+        notes.className = "daily-history-notes";
+        notes.textContent = "Notes : " + day.notes;
+        card.append(notes);
+      }
+      host.append(card);
     }
   }
 
@@ -37,7 +88,7 @@
     notes.value = data.notes || "";
     list.replaceChildren();
 
-    (Array.isArray(data.tasks) ? data.tasks : []).forEach(task => {
+    data.tasks.forEach(task => {
       const item = document.createElement("li");
       item.className = "daily-task" + (task.done ? " is-done" : "");
       const label = document.createElement("label");
@@ -65,32 +116,65 @@
     count.textContent = total ? done + " / " + total + " terminée(s)" : "Aucune priorité ajoutée";
     $("#daily-date").textContent = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
     $("#daily-progress").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+    renderHistory(data);
   }
 
   function updateTask(id, patch) {
     const data = read();
     data.tasks = data.tasks.flatMap(task => task.id !== id ? [task] : (patch ? [{ ...task, ...patch }] : []));
-    save(data);
+    if (save(data)) render();
+    else if ($("#daily-task-hint")) $("#daily-task-hint").textContent = "Stockage indisponible : modification non enregistrée.";
+  }
+
+  function archiverJourPrecedent() {
+    const data = read();
+    if (data.date === today()) return data;
+    if (data.date && (data.mission || data.tasks.length || data.notes.trim())) {
+      data.history = [normaliseDay(data), ...data.history.filter(day => day.date !== data.date)]
+        .sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_HISTORY);
+    }
+    const current = { ...emptyDay(today()), history: data.history };
+    save(current);
+    return current;
+  }
+
+  function exporter() {
+    const data = read();
+    return { format: "one-life-daily-command", version: 1, ...data };
+  }
+
+  function importer(value) {
+    if (!value || value.format !== "one-life-daily-command" || value.version !== 1) {
+      throw new Error("Format de journal quotidien non reconnu.");
+    }
+    const current = normaliseDay(value);
+    const history = (Array.isArray(value.history) ? value.history : [])
+      .map(item => normaliseDay(item, "")).filter(item => item.date && item.date !== current.date)
+      .sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_HISTORY);
+    const imported = { ...current, history };
+    if (imported.date !== today()) {
+      if (imported.mission || imported.tasks.length || imported.notes.trim()) {
+        imported.history = [normaliseDay(imported), ...history.filter(day => day.date !== imported.date)].slice(0, MAX_HISTORY);
+      }
+      Object.assign(imported, emptyDay(today()));
+    }
+    if (!save(imported)) throw new Error("Stockage indisponible.");
     render();
+    return true;
   }
 
   function init() {
     if (!$("#daily-command")) return;
-    const data = read();
-    if (data.date !== today()) {
-      data.date = today();
-      data.mission = "";
-      data.tasks = [];
-      data.notes = "";
-      save(data);
-    }
+    archiverJourPrecedent();
     render();
 
     $("#daily-mission").addEventListener("change", event => {
-      const current = read(); current.mission = event.target.value.trim(); save(current);
+      const current = read(); current.mission = event.target.value.trim();
+      if (!save(current)) $("#daily-task-hint").textContent = "Stockage indisponible : mission non enregistrée.";
     });
     $("#daily-notes").addEventListener("change", event => {
-      const current = read(); current.notes = event.target.value; save(current);
+      const current = read(); current.notes = event.target.value;
+      if (!save(current)) $("#daily-task-hint").textContent = "Stockage indisponible : notes non enregistrées.";
     });
     $("#daily-task-form").addEventListener("submit", event => {
       event.preventDefault();
@@ -113,6 +197,7 @@
     });
   }
 
+  window.OneLifeDaily = { exporter, importer, lire: read };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
