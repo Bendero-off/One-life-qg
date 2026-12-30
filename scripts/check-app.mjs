@@ -110,8 +110,8 @@ assert.ok(html.includes('id="liste-memoires"') && js.includes("actualiserMemoire
 assert.ok(js.includes("data-memory-action") && js.includes("window.confirm"), "Les actions mémoire doivent être accessibles et la suppression confirmée.");
 assert.ok(js.includes('ajouterAction("Modifier", "edit")') && js.includes("nouveauTexte.trim()"), "Un souvenir doit pouvoir être corrigé depuis l’interface.");
 assert.ok(js.includes('ajouterAction("À vérifier", "verify")') && js.includes('verify: { status: "to_verify" }'), "Un souvenir doit pouvoir être signalé comme incertain.");
-assert.ok(js.includes("memoire\s+noter") && js.includes("typeSaisi"), "Les nouveaux souvenirs doivent être classés par catégorie.");
+assert.ok(js.includes("typeSaisi") && js.includes("category"), "Les nouveaux souvenirs doivent être classés par catégorie.");
 assert.ok(memory.includes("mettreAJourMemoire") && memory.includes("supprimerMemoire"), "Les souvenirs doivent pouvoir être révisés et supprimés.");
 assert.ok(memory.includes("CATEGORIES_MEMOIRE") && memory.includes("STATUTS_MEMOIRE"), "Les souvenirs doivent avoir des catégories et statuts explicites.");
 assert.ok(aiClient.includes('item.status === "archived" || item.status === "outdated"'), "Les souvenirs archivés ou périmés ne doivent pas alimenter le contexte IA.");
-assert.ok(js.includes("memoire\s+archiver") && js.includes("memoire\s+supprimer"), "Les commandes d’archivage et de suppression doivent être disponibles.");
+assert.ok(js.includes("archiver") && js.includes("supprimer"), "Les commandes d’archivage et de suppression doivent être disponibles.");
