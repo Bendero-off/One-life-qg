@@ -20,7 +20,7 @@
 - Recherche dans l’historique complet enregistré et affichage des 100 messages les plus récents
 - Import local de l’archive ChatGPT (`conversations.json`) avec dédoublonnage par conversation
 - Mémoire structurée avec catégories, statuts actif/à vérifier/périmé/archivé, dates et niveau de confiance
-- Interface de gestion des souvenirs sur iPhone : consulter les clés, confirmer, réactiver, marquer périmé, archiver ou supprimer avec confirmation
+- Interface de gestion des souvenirs sur iPhone : consulter les clés, corriger le texte, confirmer, réactiver, marquer périmé, archiver ou supprimer avec confirmation
 - Export et import autonomes d’un pack de souvenirs structurés JSON, avec confirmation avant remplacement
 - Commandes Jarvis pour consulter, confirmer, archiver et supprimer un souvenir par sa clé exacte
 - Import de souvenirs structurés privés depuis un pack JSON personnel
