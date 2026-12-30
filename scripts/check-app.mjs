@@ -79,7 +79,7 @@ assert.ok(readFileSync("css/styles.css", "utf8").includes("--accent: #c62828"), 
 assert.ok(js.includes("async function retrouverContexteLocal"), "La conversation locale doit rechercher des souvenirs pertinents.");
 assert.ok(js.includes("Je t'écoute, capitaine."), "Le mode local doit répondre naturellement aux messages libres.");
 assert.ok(js.includes("Je ne te renvoie plus vers une liste de commandes."), "Le mode local doit éviter le blocage sur les commandes.");
-assert.ok(serviceWorker.includes("one-life-qg-static-v25"), "Le cache doit être renouvelé après les changements conversationnels.");
+assert.ok(serviceWorker.includes("one-life-qg-static-v26"), "Le cache doit être renouvelé après les changements conversationnels.");
 
 const aiClient = readFileSync("js/ai.js", "utf8");
 const worker = readFileSync("cloudflare/worker.js", "utf8");
@@ -126,3 +126,14 @@ assert.ok(js.includes("window.OneLifeDaily.importer(donnees.journalQuotidien)"),
 assert.ok(html.includes('id="recherche-memoires"'), "La mémoire doit proposer une recherche locale.");
 assert.ok(js.includes('$("#recherche-memoires")?.addEventListener("input", actualiserMemoires)'), "La recherche mémoire doit filtrer au fil de la saisie.");
 assert.ok(js.includes("Aucun souvenir ne correspond à cette recherche."), "La recherche mémoire doit afficher un état vide clair.");
+
+assert.ok(html.includes('id="titre-projets"') && html.includes('id="liste-projets"'), "Le suivi des projets doit être visible.");
+assert.ok(html.includes('src="js/projects.js" defer'), "Le module de projets doit être chargé.");
+const projects = readFileSync("js/projects.js", "utf8");
+assert.ok(projects.includes("function creer(data)") && projects.includes("function modifier(projectId"), "Les projets doivent pouvoir être créés et modifiés.");
+assert.ok(projects.includes("function exporter()") && projects.includes("function importer(data"), "Les projets doivent pouvoir être sauvegardés et restaurés.");
+assert.ok(projects.includes("textContent"), "Les contenus de projets doivent être rendus sans injection HTML.");
+assert.ok(aiClient.includes("window.OneLifeProjects.lire()"), "Le client IA doit pouvoir retrouver les projets pertinents.");
+assert.ok(js.includes("projets: window.OneLifeProjects?.exporter() || []"), "La sauvegarde complète doit inclure les projets.");
+assert.ok(js.includes("window.OneLifeProjects.importer(donnees.projets)"), "La restauration doit pouvoir importer les projets.");
+assert.ok(serviceWorker.includes('"./js/projects.js"'), "Le module projets doit être mis en cache hors ligne.");
