@@ -204,6 +204,60 @@ async function importerFichiers(event) {
     : "Aucun fichier valide à importer.");
 }
 
+function libelleStatutMemoire(status) {
+  return ({ active: "Actif", to_verify: "À vérifier", outdated: "Périmé", archived: "Archivé" })[status] || "Actif";
+}
+
+async function actualiserMemoires() {
+  const liste = $("#liste-memoires");
+  const etat = $("#etat-memoires");
+  if (!liste || !etat || !window.JarvisMemory) return;
+  etat.textContent = "Lecture de la mémoire locale…";
+  try {
+    const memoires = await window.JarvisMemory.lireMemoires();
+    liste.replaceChildren();
+    if (!memoires.length) {
+      etat.textContent = "Aucun souvenir structuré enregistré. Tu peux en ajouter dans la conversation avec « mémoire noter : … ».";
+      return;
+    }
+    const tries = [...memoires].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+    etat.textContent = tries.length + " souvenir(s) sur cet appareil.";
+    for (const item of tries) {
+      const carte = document.createElement("article");
+      carte.className = "memory-card";
+      const titre = document.createElement("strong");
+      titre.className = "memory-card-title";
+      titre.textContent = item.value?.texte || item.value?.description || JSON.stringify(item.value);
+      const meta = document.createElement("p");
+      meta.className = "field-hint memory-card-meta";
+      meta.textContent = (item.category || "observation") + " · " + libelleStatutMemoire(item.status) + " · " + (item.updatedAt ? dateLisible(item.updatedAt) : "date inconnue");
+      const cle = document.createElement("code");
+      cle.className = "memory-card-key";
+      cle.textContent = "Clé : " + item.key;
+      const actions = document.createElement("div");
+      actions.className = "memory-card-actions";
+      const ajouterAction = (label, action, classe = "button button-secondary button-small") => {
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = classe;
+        bouton.textContent = label;
+        bouton.dataset.memoryAction = action;
+        bouton.dataset.memoryKey = item.key;
+        actions.append(bouton);
+      };
+      if (item.status !== "active") ajouterAction("Confirmer", "confirm");
+      if (item.status !== "archived") ajouterAction("Archiver", "archive");
+      if (item.status !== "outdated") ajouterAction("Marquer périmé", "outdated");
+      if (item.status === "archived") ajouterAction("Réactiver", "reactivate");
+      ajouterAction("Supprimer", "delete", "button button-danger button-small");
+      carte.append(titre, meta, cle, actions);
+      liste.append(carte);
+    }
+  } catch (_) {
+    etat.textContent = "Impossible de lire la mémoire locale pour le moment.";
+  }
+}
+
 function afficherToast(message) {
   const toast = $("#toast");
   if (!toast) return;
@@ -634,7 +688,7 @@ async function traiterCommande(commande) {
       const visibles = memoires.filter(item => item.status !== "archived");
       const lignes = visibles.map(item => {
         const statut = item.status === "to_verify" ? "À vérifier" : item.status === "outdated" ? "Périmé" : "Actif";
-        return "[" + (item.category || "observation") + " · " + statut + "] " + (item.value?.texte || item.value?.description || JSON.stringify(item.value));
+        return "[" + (item.key || "clé inconnue") + " · " + (item.category || "observation") + " · " + statut + "] " + (item.value?.texte || item.value?.description || JSON.stringify(item.value));
       }).filter(Boolean);
       reponse(lignes.length ? "Mémoire structurée :\\n" + lignes.join("\\n") : "Aucun souvenir structuré actif.");
     }).catch(() => reponse("Je n’ai pas réussi à lire les souvenirs."));
@@ -757,6 +811,28 @@ function initialiser() {
   chargerConversation();
   $("#formulaire-assistant")?.addEventListener("submit", envoyerCommande);
   $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
+  actualiserMemoires();
+  $("#actualiser-memoires")?.addEventListener("click", actualiserMemoires);
+  $("#liste-memoires")?.addEventListener("click", async event => {
+    const bouton = event.target.closest("[data-memory-action]");
+    if (!bouton) return;
+    const { memoryAction: action, memoryKey: key } = bouton.dataset;
+    if (action === "delete" && !window.confirm("Supprimer définitivement ce souvenir de cet appareil ?")) return;
+    const changements = {
+      confirm: { status: "active", confirmed: true },
+      archive: { status: "archived" },
+      outdated: { status: "outdated" },
+      reactivate: { status: "active" }
+    };
+    try {
+      if (action === "delete") await window.JarvisMemory.supprimerMemoire(key);
+      else await window.JarvisMemory.mettreAJourMemoire(key, changements[action]);
+      await actualiserMemoires();
+      afficherToast(action === "delete" ? "Souvenir supprimé." : "Souvenir mis à jour.");
+    } catch (_) {
+      afficherToast("La modification de ce souvenir a échoué.");
+    }
+  });
   $("#exporter-debrief")?.addEventListener("click", exporterDebriefCopilote);
   $("#importer-debrief")?.addEventListener("change", importerDebriefCopilote);
   $("#enregistrer-connexion-ia")?.addEventListener("click", () => {
