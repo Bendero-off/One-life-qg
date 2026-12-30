@@ -52,37 +52,44 @@
   async function chercherContexte(message) {
     const config = lireConfig();
     if (config.memory !== true || !window.JarvisMemory) return [];
-    const mots = motsCles(message);
-    const trouves = new Map();
-
-    for (const mot of mots) {
-      const resultats = await window.JarvisMemory.rechercher(mot, 4);
-      for (const item of resultats) {
-        const cle = item.id || item.texte;
-        if (!trouves.has(cle)) trouves.set(cle, item);
+    let resultats = [];
+    if (window.JarvisMemory.rechercherPertinent) {
+      resultats = await window.JarvisMemory.rechercherPertinent(motsCles(message), 6);
+    } else {
+      const mots = motsCles(message);
+      const trouves = new Map();
+      for (const mot of mots) {
+        const liste = await window.JarvisMemory.rechercher(mot, 4);
+        for (const item of liste) {
+          const cle = item.id || item.texte;
+          if (!trouves.has(cle)) trouves.set(cle, item);
+        }
       }
+      resultats = [...trouves.values()];
     }
 
     try {
       const memoires = await window.JarvisMemory.lireMemoires();
+      const mots = motsCles(message);
       for (const item of memoires) {
-        const texte = item.value?.texte || "";
+        const texte = item.value?.texte || item.value?.description || "";
         const cible = texte.toLocaleLowerCase("fr");
-        if (mots.some(mot => cible.includes(mot))) {
-          trouves.set("memoire-" + item.key, {
-            texte,
-            createdAt: item.updatedAt,
-            source: "souvenir-structure"
-          });
+        if (texte && mots.some(mot => cible.includes(mot))) {
+          resultats.push({ texte, createdAt: item.updatedAt, source: "souvenir-structure" });
         }
       }
     } catch (_) {}
 
-    return [...trouves.values()].slice(0, 8).map(item => ({
+    const uniques = new Map();
+    for (const item of resultats) {
+      const texte = String(item.texte || "").trim();
+      if (texte && !uniques.has(texte)) uniques.set(texte, item);
+    }
+    return [...uniques.values()].slice(0, 8).map(item => ({
       kind: item.source || "historique",
       date: item.createdAt || "",
       text: String(item.texte || "").slice(0, 1200)
-    })).filter(item => item.text);
+    }));
   }
 
   function demanderSecondAvis(message, config) {
