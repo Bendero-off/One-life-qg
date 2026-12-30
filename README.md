@@ -20,6 +20,7 @@
 - Recherche dans l’historique complet enregistré et affichage des 100 messages les plus récents
 - Import local de l’archive ChatGPT (`conversations.json`) avec dédoublonnage par conversation
 - Mémoire structurée avec catégories, statuts actif/à vérifier/périmé/archivé, dates et niveau de confiance
+- Interface de gestion des souvenirs sur iPhone : consulter les clés, confirmer, réactiver, marquer périmé, archiver ou supprimer avec confirmation
 - Commandes Jarvis pour consulter, confirmer, archiver et supprimer un souvenir par sa clé exacte
 - Import de souvenirs structurés privés depuis un pack JSON personnel
 - Pont bidirectionnel gratuit de débrief : export privé des 200 derniers messages et souvenirs structurés vers ChatGPT, puis import d’un débrief dans Jarvis
