@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "one-life-qg-static-v18";
+const CACHE_NAME = "one-life-qg-static-v19";
 const RESSOURCES = [
   "./index.html",
   "./css/styles.css",
