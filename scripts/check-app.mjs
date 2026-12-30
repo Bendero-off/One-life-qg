@@ -122,3 +122,7 @@ assert.ok(daily.includes("window.OneLifeDaily = { exporter, importer, lire: read
 assert.ok(html.includes('id="daily-history"'), "L’historique des journées doit être visible.");
 assert.ok(js.includes("journalQuotidien: window.OneLifeDaily?.exporter() || null"), "La sauvegarde complète doit inclure le journal quotidien.");
 assert.ok(js.includes("window.OneLifeDaily.importer(donnees.journalQuotidien)"), "La restauration doit pouvoir récupérer le journal quotidien.");
+
+assert.ok(html.includes('id="recherche-memoires"'), "La mémoire doit proposer une recherche locale.");
+assert.ok(js.includes('$("#recherche-memoires")?.addEventListener("input", actualiserMemoires)'), "La recherche mémoire doit filtrer au fil de la saisie.");
+assert.ok(js.includes("Aucun souvenir ne correspond à cette recherche."), "La recherche mémoire doit afficher un état vide clair.");
