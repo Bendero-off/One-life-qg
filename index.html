@@ -16,6 +16,7 @@
   <script src="js/memory.js" defer></script>
   <script src="js/ai.js" defer></script>
   <script src="js/daily-command.js" defer></script>
+  <script src="js/projects.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -190,6 +191,19 @@
 
           <div class="panel memory-import-panel"><h2>Importer notre histoire</h2><p class="field-hint">Sélectionne <strong>conversations.json</strong> depuis ton export ChatGPT, ou notre fichier privé de souvenirs Jarvis. L’import se fait localement dans ce navigateur ; rien n’est envoyé à GitHub.</p><label class="button button-secondary" for="import-chatgpt">Importer l’export ChatGPT</label><input id="import-chatgpt" type="file" accept=".json,application/json" hidden><p class="field-hint" id="etat-import-chatgpt" role="status">Aucune archive importée pour le moment.</p></div>
 
+
+          <section class="panel project-manager" aria-labelledby="titre-projets">
+            <div class="section-heading"><div><h2 id="titre-projets">Pilotage des projets</h2><p class="field-hint">Objectif, prochaine étape, échéance et historique : Jarvis garde le fil de tes chantiers.</p></div><span class="field-hint" id="compteur-projets">0 projet suivi</span></div>
+            <form id="formulaire-projet" class="project-form">
+              <div class="field"><label for="projet-titre">Nom du projet</label><input class="input" id="projet-titre" name="title" maxlength="120" required placeholder="Ex. Trouver un travail"></div>
+              <div class="field"><label for="projet-objectif">Objectif</label><textarea class="input" id="projet-objectif" name="objective" rows="2" maxlength="800" placeholder="Qu'est-ce que tu veux obtenir ?"></textarea></div>
+              <div class="field"><label for="projet-prochaine-etape">Prochaine étape concrète</label><input class="input" id="projet-prochaine-etape" name="nextStep" maxlength="500" placeholder="La prochaine action réalisable"></div>
+              <div class="field"><label for="projet-echeance">Échéance facultative</label><input class="input" id="projet-echeance" name="dueDate" type="date"></div>
+              <button class="button" type="submit">Ajouter le projet</button>
+              <p class="field-hint" id="etat-projets" role="status">Les projets restent enregistrés sur cet appareil.</p>
+            </form>
+            <div class="project-list" id="liste-projets" aria-live="polite"></div>
+          </section>
           <section class="panel memory-manager" aria-labelledby="titre-memoire-gestion">
             <div class="section-heading"><div><h2 id="titre-memoire-gestion">Mémoire de Jarvis</h2><p class="field-hint">Consulte et corrige les souvenirs enregistrés sur cet appareil. Rien n’est envoyé automatiquement.</p></div><button class="button button-secondary button-small" id="actualiser-memoires" type="button">Actualiser</button></div>
             <div class="form-actions"><button class="button button-secondary button-small" id="exporter-memoires" type="button">Exporter mes souvenirs</button><label class="button button-secondary button-small" for="importer-memoires">Importer des souvenirs</label><input id="importer-memoires" type="file" accept=".json,application/json" hidden></div>
