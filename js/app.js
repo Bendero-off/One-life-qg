@@ -716,8 +716,8 @@ async function traiterCommande(commande) {
     naviguer("tableau"); reponse("Tableau de bord ouvert.");
   } else if (normalisee.includes("accueil")) {
     naviguer("accueil"); reponse("Retour à l’accueil.");
-  } else if (/^memoire\\s+noter(?:\\s+(?:profil|preference|objectif|projet|decision|observation|a-verifier))?\\s*[:：]/.test(normalisee)) {
-    const correspondance = texte.match(/^mémoire\\s+noter(?:\\s+(profil|préférence|preference|objectif|projet|décision|decision|observation|a-vérifier|a-verifier))?\\s*[:：]\\s*([\\s\\S]*)$/i);
+  } else if (/^memoire\s+noter(?:\s+(?:profil|preference|objectif|projet|decision|observation|a-verifier))?\s*[:：]/.test(normalisee)) {
+    const correspondance = texte.match(/^mémoire\s+noter(?:\s+(profil|préférence|preference|objectif|projet|décision|decision|observation|a-vérifier|a-verifier))?\s*[:：]\s*([\s\S]*)$/i);
     const valeur = correspondance?.[2]?.trim() || "";
     const typeSaisi = (correspondance?.[1] || "observation").toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
     const category = typeSaisi === "preference" ? "preference" : typeSaisi === "decision" ? "decision" : typeSaisi === "a-verifier" ? "observation" : typeSaisi;
@@ -726,7 +726,7 @@ async function traiterCommande(commande) {
     else window.JarvisMemory.enregistrerMemoire("note-" + Date.now(), { type: category, texte: valeur }, { category, status })
       .then(() => reponse(status === "to_verify" ? "Je conserve cette information comme un point à vérifier." : "Je conserve ce souvenir dans la catégorie « " + category + " »."))
       .catch(() => reponse("Je n’ai pas réussi à enregistrer cette mémoire."));
-  } else if (/^memoire\\s+profil\\b/.test(normalisee)) {
+  } else if (/^memoire\s+profil\b/.test(normalisee)) {
     window.JarvisMemory.lireMemoires().then(memoires => {
       const visibles = memoires.filter(item => item.status !== "archived");
       const lignes = visibles.map(item => {
@@ -735,23 +735,23 @@ async function traiterCommande(commande) {
       }).filter(Boolean);
       reponse(lignes.length ? "Mémoire structurée :\\n" + lignes.join("\\n") : "Aucun souvenir structuré actif.");
     }).catch(() => reponse("Je n’ai pas réussi à lire les souvenirs."));
-  } else if (/^memoire\\s+verifier\\s+/.test(normalisee)) {
-    const cle = texte.replace(/^mémoire\\s+vérifier\\s+/i, "").trim();
+  } else if (/^memoire\s+verifier\s+/.test(normalisee)) {
+    const cle = texte.replace(/^mémoire\s+vérifier\s+/i, "").trim();
     window.JarvisMemory.mettreAJourMemoire(cle, { status: "active", confirmed: true })
       .then(ok => reponse(ok ? "Souvenir confirmé et réactivé." : "Je ne trouve pas cette clé de mémoire."))
       .catch(() => reponse("Impossible de confirmer ce souvenir."));
-  } else if (/^memoire\\s+archiver\\s+/.test(normalisee)) {
-    const cle = texte.replace(/^mémoire\\s+archiver\\s+/i, "").trim();
+  } else if (/^memoire\s+archiver\s+/.test(normalisee)) {
+    const cle = texte.replace(/^mémoire\s+archiver\s+/i, "").trim();
     window.JarvisMemory.mettreAJourMemoire(cle, { status: "archived" })
       .then(ok => reponse(ok ? "Souvenir archivé. Il ne sera plus utilisé pour le contexte." : "Je ne trouve pas cette clé de mémoire."))
       .catch(() => reponse("Impossible d’archiver ce souvenir."));
-  } else if (/^memoire\\s+supprimer\\s+/.test(normalisee)) {
-    const cle = texte.replace(/^mémoire\\s+supprimer\\s+/i, "").trim();
+  } else if (/^memoire\s+supprimer\s+/.test(normalisee)) {
+    const cle = texte.replace(/^mémoire\s+supprimer\s+/i, "").trim();
     if (!cle) reponse("Indique la clé exacte à supprimer.");
     else if (!window.confirm("Supprimer définitivement ce souvenir de la mémoire locale ?")) reponse("Suppression annulée.");
     else window.JarvisMemory.supprimerMemoire(cle).then(() => reponse("Souvenir supprimé de la mémoire locale."))
       .catch(() => reponse("Impossible de supprimer ce souvenir."));
-  } else if (/^(historique|memoire)\\s+(chercher|rechercher)\\s+/.test(normalisee)) {
+  } else if (/^(historique|memoire)\s+(chercher|rechercher)\s+/.test(normalisee)) {
     const terme = texte.replace(/^(historique|mémoire|memoire)\s+(chercher|rechercher)\s+/i, "").trim();
     if (!terme) reponse("Indique un mot ou une expression à retrouver.");
     else if (!window.JarvisMemory) reponse("La mémoire longue durée n’est pas disponible dans cette version.");
