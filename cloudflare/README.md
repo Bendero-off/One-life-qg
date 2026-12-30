@@ -27,6 +27,22 @@ Sources officielles :
 6. L'adresse du Worker ressemble à `https://one-life-jarvis-api.<ton-compte>.workers.dev`. Ouvre cette adresse suivie de `/health`. Le résultat doit indiquer `"mode":"workers-ai-ready"`.
 7. Dans Jarvis, ouvre **Assistant → Cerveau conversationnel gratuit**. Colle l'adresse du Worker et le même `JARVIS_ACCESS_TOKEN`, active le cerveau conversationnel, puis enregistre.
 
+## Déploiement automatique depuis GitHub
+
+Le dépôt contient aussi le workflow `.github/workflows/deploy-cloudflare.yml`. Une modification de `cloudflare/**` sur `main` déclenche le déploiement du Worker et configure son secret privé. Pour l'activer une seule fois :
+
+1. Dans Cloudflare, crée un API Token avec le modèle **Edit Cloudflare Workers**, limité au compte qui héberge Jarvis. Le jeton doit pouvoir modifier/déployer les Workers.
+2. Récupère l'Account ID du même compte Cloudflare.
+3. Dans GitHub, ouvre **Settings → Secrets and variables → Actions → New repository secret** pour le dépôt `Bendero-off/One-life-qg`.
+4. Ajoute ces trois secrets :
+   - `CLOUDFLARE_API_TOKEN` : le jeton API Cloudflare.
+   - `CLOUDFLARE_ACCOUNT_ID` : l'identifiant du compte Cloudflare.
+   - `JARVIS_ACCESS_TOKEN` : un long jeton aléatoire privé choisi pour protéger Jarvis.
+5. Le prochain push qui modifie `cloudflare/**`, ou le lancement manuel du workflow **Déployer le cerveau Jarvis sur Cloudflare**, déploiera le Worker et poussera le secret `JARVIS_ACCESS_TOKEN` dans Cloudflare.
+6. Récupère l'URL `workers.dev` affichée dans les logs de déploiement. Dans Jarvis, renseigne cette URL et exactement le même `JARVIS_ACCESS_TOKEN` dans **Assistant → Cerveau conversationnel gratuit**.
+
+Les secrets restent dans les coffres GitHub Actions et Cloudflare : ils ne doivent jamais être ajoutés aux fichiers du dépôt, ni envoyés dans une conversation.
+
 ## Protection contre les dépenses
 
 - Reste sur l'offre **Workers Free**.
