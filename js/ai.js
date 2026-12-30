@@ -72,10 +72,11 @@
       const memoires = await window.JarvisMemory.lireMemoires();
       const mots = motsCles(message);
       for (const item of memoires) {
+        if (item.status === "archived" || item.status === "outdated") continue;
         const texte = item.value?.texte || item.value?.description || "";
         const cible = texte.toLocaleLowerCase("fr");
         if (texte && mots.some(mot => cible.includes(mot))) {
-          resultats.push({ texte, createdAt: item.updatedAt, source: "souvenir-structure" });
+          resultats.push({ texte: (item.status === "to_verify" ? "[À VÉRIFIER] " : "") + texte, createdAt: item.updatedAt, source: "souvenir-structure", status: item.status || "active", category: item.category || "observation" });
         }
       }
     } catch (_) {}
