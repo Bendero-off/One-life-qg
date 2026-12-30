@@ -189,6 +189,12 @@
 
           <div class="panel memory-import-panel"><h2>Importer notre histoire</h2><p class="field-hint">Sélectionne <strong>conversations.json</strong> depuis ton export ChatGPT, ou notre fichier privé de souvenirs Jarvis. L’import se fait localement dans ce navigateur ; rien n’est envoyé à GitHub.</p><label class="button button-secondary" for="import-chatgpt">Importer l’export ChatGPT</label><input id="import-chatgpt" type="file" accept=".json,application/json" hidden><p class="field-hint" id="etat-import-chatgpt" role="status">Aucune archive importée pour le moment.</p></div>
 
+          <section class="panel memory-manager" aria-labelledby="titre-memoire-gestion">
+            <div class="section-heading"><div><h2 id="titre-memoire-gestion">Mémoire de Jarvis</h2><p class="field-hint">Consulte et corrige les souvenirs enregistrés sur cet appareil. Rien n’est envoyé automatiquement.</p></div><button class="button button-secondary button-small" id="actualiser-memoires" type="button">Actualiser</button></div>
+            <p class="field-hint" id="etat-memoires" role="status">Chargement des souvenirs…</p>
+            <div class="memory-list" id="liste-memoires" aria-live="polite"></div>
+          </section>
+
           <section class="panel" aria-labelledby="titre-connexion-ia">
             <h2 id="titre-connexion-ia">Cerveau conversationnel gratuit</h2>
             <p class="field-hint">Jarvis peut utiliser Cloudflare Workers AI : 10 000 Neurons gratuits par jour sur l’offre Free, sans clé API OpenAI. Le modèle gratuit choisi est GLM-4.7-Flash. Si le quota gratuit est atteint, les réponses s’arrêtent jusqu’à la remise à zéro ; ne passe pas à une offre payante. Tes messages et les 14 derniers tours sont envoyés à Cloudflare pour générer la réponse. Les souvenirs de l’archive ne sont envoyés que si tu actives l’option dédiée.</p>
