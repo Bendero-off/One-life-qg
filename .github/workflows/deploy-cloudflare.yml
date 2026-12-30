@@ -19,6 +19,11 @@ concurrency:
 jobs:
   deploy:
     name: Déployer et vérifier le Worker
+    # GitHub bloque ici jusqu'à validation dans l'environnement protégé.
+    # Le propriétaire reçoit une notification GitHub (e-mail si activée dans ses préférences).
+    environment:
+      name: validation-jarvis
+      url: https://github.com/Bendero-off/One-life-qg/actions/workflows/deploy-cloudflare.yml
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
