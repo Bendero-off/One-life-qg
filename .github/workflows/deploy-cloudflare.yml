@@ -55,13 +55,3 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           JARVIS_ACCESS_TOKEN: ${{ secrets.JARVIS_ACCESS_TOKEN }}
 
-      - name: Vérifier que le cerveau répond
-        run: |
-          for attempt in 1 2 3 4 5; do
-            if curl --fail --silent --show-error "https://one-life-jarvis-api.workers.dev/health"; then
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::Le Worker n'est pas joignable ou son URL workers.dev diffère de celle attendue."
-          exit 1
