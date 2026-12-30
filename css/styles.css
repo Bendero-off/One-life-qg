@@ -237,3 +237,6 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .daily-history-card strong { display: block; margin-bottom: 5px; font-size: 12px; text-transform: capitalize; }
 .daily-history-card p { margin: 3px 0 0; color: var(--texte-secondaire); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 .daily-history-card .daily-history-notes { margin-top: 7px; color: var(--texte); white-space: pre-wrap; }
+
+.memory-search-label { display: block; margin: 14px 0 6px; font-size: 12px; font-weight: 700; }
+.memory-search { max-width: 100%; }
