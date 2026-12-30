@@ -263,8 +263,21 @@ async function actualiserMemoires() {
       etat.textContent = "Aucun souvenir structuré enregistré. Tu peux en ajouter dans la conversation avec « mémoire noter : … ».";
       return;
     }
-    const tries = [...memoires].sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
-    etat.textContent = tries.length + " souvenir(s) sur cet appareil.";
+    const query = ($("#recherche-memoires")?.value || "").trim().toLocaleLowerCase("fr");
+    const tries = [...memoires]
+      .filter(item => !query || [item.key, item.category, item.status, item.value?.texte, item.value?.description]
+        .some(value => String(value || "").toLocaleLowerCase("fr").includes(query)))
+      .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+    etat.textContent = query
+      ? tries.length + " résultat(s) sur " + memoires.length + " souvenir(s)."
+      : tries.length + " souvenir(s) sur cet appareil.";
+    if (!tries.length) {
+      const empty = document.createElement("p");
+      empty.className = "field-hint";
+      empty.textContent = "Aucun souvenir ne correspond à cette recherche.";
+      liste.append(empty);
+      return;
+    }
     for (const item of tries) {
       const carte = document.createElement("article");
       carte.className = "memory-card";
@@ -863,6 +876,7 @@ function initialiser() {
   $("#import-chatgpt")?.addEventListener("change", importerArchiveChatGPT);
   actualiserMemoires();
   $("#actualiser-memoires")?.addEventListener("click", actualiserMemoires);
+  $("#recherche-memoires")?.addEventListener("input", actualiserMemoires);
   $("#exporter-memoires")?.addEventListener("click", exporterPackMemoires);
   $("#importer-memoires")?.addEventListener("change", importerPackMemoires);
   $("#liste-memoires")?.addEventListener("click", async event => {
