@@ -5,6 +5,7 @@
 ## Fonctionnalités
 
 - Page d’accueil et tableau de bord
+- Quartier général du jour : mission principale, trois priorités cochables et notes quotidiennes sauvegardées localement
 - Gestion locale des fichiers : créer, modifier et supprimer
 - Import de sauvegardes JSON et de notes TXT/Markdown
 - Export de tous les fichiers dans une sauvegarde JSON
