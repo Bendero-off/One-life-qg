@@ -96,9 +96,10 @@ function restaurerSauvegardeAutomatique() {
 function telechargerSauvegarde() {
   const sauvegarde = {
     format: "one-life-qg",
-    version: 1,
+    version: 2,
     exporteLe: new Date().toISOString(),
-    fichiers: lireFichiers()
+    fichiers: lireFichiers(),
+    journalQuotidien: window.OneLifeDaily?.exporter() || null
   };
   const blob = new Blob([JSON.stringify(sauvegarde, null, 2)], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -165,6 +166,11 @@ async function importerFichiers(event) {
       }
 
       const donnees = JSON.parse(contenu);
+      if (donnees?.format === "one-life-qg" && donnees.journalQuotidien && window.OneLifeDaily) {
+        if (window.confirm("Cette sauvegarde contient aussi ton carnet quotidien. Restaurer les journées enregistrées ?")) {
+          window.OneLifeDaily.importer(donnees.journalQuotidien);
+        }
+      }
       const liste = Array.isArray(donnees) ? donnees : donnees?.fichiers;
       if (!Array.isArray(liste)) {
         ignores += 1;
