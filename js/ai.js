@@ -69,6 +69,25 @@
     }
 
     try {
+      if (window.OneLifeProjects) {
+        const projets = window.OneLifeProjects.lire().filter(item => item.status !== "archived");
+        const termes = motsCles(message);
+        const pertinents = projets.map(item => {
+          const texte = [item.title, item.objective, item.nextStep].join(" ").toLocaleLowerCase("fr");
+          const score = termes.reduce((total, mot) => total + (texte.includes(mot) ? 1 : 0), 0);
+          return { item, score };
+        }).filter(entry => entry.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+        for (const { item } of pertinents) {
+          resultats.push({
+            texte: "[PROJET " + item.status.toUpperCase() + "] " + item.title +
+              (item.objective ? " — Objectif : " + item.objective : "") +
+              (item.nextStep ? " — Prochaine étape : " + item.nextStep : "") +
+              (item.dueDate ? " — Échéance : " + item.dueDate : ""),
+            createdAt: item.updatedAt,
+            source: "projet-suivi"
+          });
+        }
+      }
       const memoires = await window.JarvisMemory.lireMemoires();
       const mots = motsCles(message);
       for (const item of memoires) {
