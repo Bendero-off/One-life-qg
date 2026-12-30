@@ -166,15 +166,15 @@ async function importerFichiers(event) {
       }
 
       const donnees = JSON.parse(contenu);
-      if (donnees?.format === "one-life-qg" && donnees.journalQuotidien && window.OneLifeDaily) {
-        if (window.confirm("Cette sauvegarde contient aussi ton carnet quotidien. Restaurer les journées enregistrées ?")) {
-          window.OneLifeDaily.importer(donnees.journalQuotidien);
-        }
-      }
       const liste = Array.isArray(donnees) ? donnees : donnees?.fichiers;
       if (!Array.isArray(liste)) {
         ignores += 1;
         continue;
+      }
+      if (donnees?.format === "one-life-qg" && donnees.journalQuotidien && window.OneLifeDaily) {
+        if (window.confirm("Cette sauvegarde contient aussi ton carnet quotidien. Restaurer les journées enregistrées ?")) {
+          window.OneLifeDaily.importer(donnees.journalQuotidien);
+        }
       }
 
       for (const element of liste) {
