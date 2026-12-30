@@ -99,3 +99,7 @@ assert.ok(html.includes('id="daily-task-form"'), "Le formulaire des trois priori
 assert.ok(html.includes('id="daily-notes"'), "La zone de notes du jour doit être présente.");
 assert.ok(serviceWorker.includes('"./js/daily-command.js"'), "Le module du jour doit être mis en cache hors ligne.");
 assert.ok(readFileSync("js/daily-command.js", "utf8").includes("current.tasks.length >= 3"), "Le tableau doit limiter les priorités à trois.");
+
+assert.ok(memory.includes("rechercherPertinent"), "La mémoire doit classer les souvenirs pertinents dans toute l’archive.");
+assert.ok(js.includes("window.JarvisMemory.rechercherPertinent"), "La conversation locale doit utiliser la recherche pertinente.");
+assert.ok(aiClient.includes("window.JarvisMemory.rechercherPertinent"), "Le cerveau IA doit utiliser la recherche pertinente.");
