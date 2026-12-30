@@ -22,7 +22,7 @@
 - Mémoire structurée avec catégories, statuts actif/à vérifier/périmé/archivé, dates et niveau de confiance
 - Interface de gestion des souvenirs sur iPhone : consulter les clés, corriger le texte, confirmer, signaler comme incertain, réactiver, marquer périmé, archiver ou supprimer avec confirmation
 - Export et import autonomes d’un pack de souvenirs structurés JSON, avec confirmation avant remplacement
-- Commandes Jarvis pour consulter, confirmer, archiver et supprimer un souvenir par sa clé exacte
+- Commandes Jarvis pour noter un souvenir par catégorie : `mémoire noter projet : …`, `mémoire noter objectif : …`, `mémoire noter a-verifier : …`\n- Commandes Jarvis pour consulter, confirmer, archiver et supprimer un souvenir par sa clé exacte
 - Import de souvenirs structurés privés depuis un pack JSON personnel
 - Pont bidirectionnel gratuit de débrief : export privé des 200 derniers messages et souvenirs structurés vers ChatGPT, puis import d’un débrief dans Jarvis
 - Interface responsive et navigation mobile
