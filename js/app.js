@@ -497,25 +497,25 @@ function motsConversation(texte) {
 
 async function retrouverContexteLocal(texte) {
   if (!window.JarvisMemory) return [];
-  const mots = motsConversation(texte);
-  if (!mots.length) return [];
-  const candidats = new Map();
-  for (const mot of mots) {
-    try {
-      const resultats = await window.JarvisMemory.rechercher(mot, 80);
-      for (const item of resultats) {
+  try {
+    if (window.JarvisMemory.rechercherPertinent) {
+      return await window.JarvisMemory.rechercherPertinent(motsConversation(texte), 5);
+    }
+    const resultats = await Promise.all(motsConversation(texte).map(mot => window.JarvisMemory.rechercher(mot, 80)));
+    const candidats = new Map();
+    for (const liste of resultats) {
+      for (const item of liste) {
         if (item.texte === texte) continue;
         const cle = item.id || [item.createdAt, item.texte].join("|");
         const precedent = candidats.get(cle) || { item, score: 0 };
         precedent.score += 1;
         candidats.set(cle, precedent);
       }
-    } catch (_) {}
+    }
+    return [...candidats.values()].sort((a, b) => b.score - a.score).slice(0, 5).map(resultat => resultat.item);
+  } catch (_) {
+    return [];
   }
-  return [...candidats.values()]
-    .sort((a, b) => b.score - a.score || String(b.item.createdAt || "").localeCompare(String(a.item.createdAt || "")))
-    .slice(0, 5)
-    .map(resultat => resultat.item);
 }
 
 async function repondreConversationLocale(texte, reponse) {
