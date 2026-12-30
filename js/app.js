@@ -702,7 +702,29 @@ async function traiterCommande(commande) {
   const fichiers = lireFichiers();
   const reponse = message => ajouterMessage(message);
 
-  if (/^(aide|help|commandes|que sais tu faire)\b/.test(normalisee)) {
+  if (/^(mes projets|liste des projets|suivi projets|quels projets)\b/.test(normalisee)) {
+    const projets = window.OneLifeProjects?.lire().filter(item => item.status !== "archived") || [];
+    reponse(projets.length
+      ? "Voici tes projets suivis :\\n" + projets.map(item => "• " + item.title + " — " + ({ active: "en cours", paused: "en pause", completed: "terminé" }[item.status] || item.status) + (item.nextStep ? " ; prochaine étape : " + item.nextStep : "") + (item.dueDate ? " ; échéance : " + item.dueDate : "")).join("\\n")
+      : "Aucun projet n'est encore suivi. Tu peux en créer un avec : projet : Nom | Objectif | Prochaine étape | AAAA-MM-JJ");
+  } else if (/^projet\s*[:：]/i.test(texte)) {
+    const details = texte.slice(texte.indexOf(":") + 1).split("|").map(value => value.trim());
+    if (!details[0]) reponse("Donne au moins un nom. Format : projet : Nom | Objectif | Prochaine étape | AAAA-MM-JJ");
+    else {
+      try {
+        const projet = window.OneLifeProjects.creer({ title: details[0], objective: details[1] || "", nextStep: details[2] || "", dueDate: details[3] || "" });
+        reponse("Projet créé : « " + projet.title + " ». Je suivrai son objectif et sa prochaine étape dans le QG.");
+      } catch (error) { reponse("Je n'ai pas pu créer le projet : " + error.message); }
+    }
+  } else if (/^projet étape\s*[:：]/i.test(texte)) {
+    const details = texte.slice(texte.indexOf(":") + 1).split("|").map(value => value.trim());
+    const projet = window.OneLifeProjects?.lire().find(item => item.title.toLocaleLowerCase("fr") === (details[0] || "").toLocaleLowerCase("fr"));
+    if (!projet || !details[1]) reponse("Format attendu : projet étape : Nom exact | Nouvelle prochaine étape");
+    else {
+      window.OneLifeProjects.modifier(projet.id, { nextStep: details[1] }, "Prochaine étape mise à jour");
+      reponse("Prochaine étape actualisée pour « " + projet.title + " ».");
+    }
+  } else if (/^(aide|help|commandes|que sais tu faire)\b/.test(normalisee)) {
     reponse("Bien sûr. Tu peux me parler normalement. Je peux créer des notes, retrouver tes fichiers et tes anciens messages, lire les souvenirs importés et naviguer dans ton QG. Pour créer une note directement : « note : titre | contenu ». Pour le reste, formule simplement ta demande ; si je ne peux pas encore le faire en mode local, je te le dirai clairement.");
   } else if (/^(note|memo)\s*[:：]/.test(normalisee)) {
     const deuxPoints = texte.indexOf(":");
