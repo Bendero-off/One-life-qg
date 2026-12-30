@@ -6,6 +6,8 @@
 
 - Page d’accueil et tableau de bord
 - Quartier général du jour : mission principale, trois priorités cochables et notes quotidiennes sauvegardées localement
+- Carnet des 90 dernières journées actives : les missions, priorités terminées et notes ne disparaissent plus au changement de date
+- Export complet et restauration du carnet quotidien avec les fichiers personnels
 - Gestion locale des fichiers : créer, modifier et supprimer
 - Import de sauvegardes JSON et de notes TXT/Markdown
 - Export de tous les fichiers dans une sauvegarde JSON
