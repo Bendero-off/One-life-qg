@@ -13,7 +13,8 @@
 - Restauration de la dernière sauvegarde automatique, après confirmation
 - Paramètres et préférences
 - Assistant conversationnel local, avec connexion facultative à Cloudflare Workers AI sur quota gratuit
-- Recherche locale de quelques extraits mémoire pertinents avant transmission (jamais l’archive complète par défaut)
+- Recherche mémoire classée par pertinence dans toute l’archive locale (pas seulement les derniers messages), avec priorité aux correspondances fortes et aux messages de l’utilisateur
+- Recherche locale de quelques extraits mémoire pertinents avant transmission au modèle IA (jamais l’archive complète par défaut)
 - Second avis facultatif via un second appel au modèle, consommant le quota gratuit
 - Historique de conversation persistant dans IndexedDB, sans plafond fixe de 40 messages
 - Recherche dans l’historique complet enregistré et affichage des 100 messages les plus récents
