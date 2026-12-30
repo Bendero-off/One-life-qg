@@ -93,6 +93,50 @@
     });
   }
 
+  function normaliserRecherche(texte) {
+    return String(texte || "").toLocaleLowerCase("fr")
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  async function rechercherPertinent(termes, limite = 8) {
+    const requete = Array.isArray(termes) ? termes.join(" ") : String(termes || "");
+    const mots = [...new Set(normaliserRecherche(requete).split(/\\s+/).filter(mot => mot.length >= 3))];
+    if (!mots.length) return [];
+    const phrase = normaliserRecherche(requete);
+    const db = await ouvrir();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readonly");
+      const request = tx.objectStore(STORE).openCursor();
+      const candidats = [];
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (cursor) {
+          const item = cursor.value;
+          const contenu = normaliserRecherche(item.texte);
+          let score = 0;
+          for (const mot of mots) {
+            if (contenu.includes(mot)) score += mot.length >= 7 ? 3 : 2;
+          }
+          if (phrase.length >= 8 && contenu.includes(phrase)) score += 8;
+          if (item.utilisateur) score += 1;
+          if (score > 0) {
+            const ageJours = Math.max(0, (Date.now() - Date.parse(item.createdAt || 0)) / 86400000);
+            score += Math.max(0, 1.5 - ageJours / 365);
+            candidats.push({ item, score });
+          }
+          cursor.continue();
+          return;
+        }
+        db.close();
+        candidats.sort((a, b) => b.score - a.score ||
+          String(b.item.createdAt || "").localeCompare(String(a.item.createdAt || "")));
+        resolve(candidats.slice(0, Math.max(1, Math.min(20, Number(limite) || 8))).map(entry => entry.item));
+      };
+      request.onerror = () => { db.close(); reject(request.error || new Error("Recherche pertinente impossible")); };
+    });
+  }
+
   async function compter() {
     const db = await ouvrir();
     return new Promise((resolve, reject) => {
@@ -306,5 +350,5 @@
     });
   }
 
-  window.JarvisMemory = { ajouter, lireRecents, lireConversationCourante, rechercher, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, creerDebrief, importerDebrief, effacer };
+  window.JarvisMemory = { ajouter, lireRecents, lireConversationCourante, rechercher, rechercherPertinent, compter, importerAnciens, importerExportChatGPT, importerMemoires, enregistrerMemoire, lireMemoires, creerDebrief, importerDebrief, effacer };
 })();
