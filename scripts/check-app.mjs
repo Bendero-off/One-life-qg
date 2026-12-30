@@ -104,6 +104,8 @@ assert.ok(memory.includes("rechercherPertinent"), "La mémoire doit classer les 
 assert.ok(js.includes("window.JarvisMemory.rechercherPertinent"), "La conversation locale doit utiliser la recherche pertinente.");
 assert.ok(aiClient.includes("window.JarvisMemory.rechercherPertinent"), "Le cerveau IA doit utiliser la recherche pertinente.");
 
+assert.ok(html.includes('id="exporter-memoires"') && html.includes('id="importer-memoires"'), "L’export et l’import des souvenirs doivent être accessibles.");
+assert.ok(js.includes("exporterPackMemoires") && js.includes("importerPackMemoires"), "Les flux d’import/export mémoire doivent être gérés.");
 assert.ok(html.includes('id="liste-memoires"') && js.includes("actualiserMemoires"), "La mémoire doit être consultable et modifiable depuis l’interface.");
 assert.ok(js.includes("data-memory-action") && js.includes("window.confirm"), "Les actions mémoire doivent être accessibles et la suppression confirmée.");
 assert.ok(memory.includes("mettreAJourMemoire") && memory.includes("supprimerMemoire"), "Les souvenirs doivent pouvoir être révisés et supprimés.");
