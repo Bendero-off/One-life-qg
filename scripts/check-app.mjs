@@ -118,7 +118,7 @@ assert.ok(aiClient.includes('item.status === "archived" || item.status === "outd
 assert.ok(js.includes("archiver") && js.includes("supprimer"), "Les commandes d’archivage et de suppression doivent être disponibles.");
 
 assert.ok(daily.includes("MAX_HISTORY = 90") && daily.includes("function renderHistory"), "Le journal doit conserver et afficher les journées précédentes.");
-assert.ok(daily.includes("window.OneLifeDaily = { exporter, importer, lire }"), "Le journal quotidien doit exposer son export et son import.");
+assert.ok(daily.includes("window.OneLifeDaily = { exporter, importer, lire: read }"), "Le journal quotidien doit exposer son export et son import.");
 assert.ok(html.includes('id="daily-history"'), "L’historique des journées doit être visible.");
 assert.ok(js.includes("journalQuotidien: window.OneLifeDaily?.exporter() || null"), "La sauvegarde complète doit inclure le journal quotidien.");
 assert.ok(js.includes("window.OneLifeDaily.importer(donnees.journalQuotidien)"), "La restauration doit pouvoir récupérer le journal quotidien.");
